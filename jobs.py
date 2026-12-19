@@ -14,6 +14,7 @@ import config
 from clients.ai_client import generate_post_text
 from clients.drive_client import DriveClient, pick_video_under_limit
 from clients.meta_client import MetaClient
+from clients.video_processor import add_logo_watermark, build_hindi_branded_video
 from clients.youtube_client import YouTubeClient
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -85,33 +86,42 @@ def run_drive_to_yt_fb(
 
     file_id = chosen["id"]
     file_name = chosen.get("name", "video.mp4")
-    public_url = drive.share_public_read(file_id)
     title, description = build_yt_fb_title_desc(file_name)
+    logo_path = Path(__file__).resolve().parent / config.BRAND_LOGO_FILE
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        local_path = Path(tmpdir) / file_name
-        drive.download_file(file_id, local_path)
+        raw_path = Path(tmpdir) / file_name
+        yt_branded_path = Path(tmpdir) / "yt_branded.mp4"
+        fb_hindi_path = Path(tmpdir) / "fb_hindi_branded.mp4"
+
+        drive.download_file(file_id, raw_path)
+        add_logo_watermark(raw_path, yt_branded_path, logo_path)
+        build_hindi_branded_video(
+            raw_path, fb_hindi_path, logo_path, fallback_title=title
+        )
 
         yt = YouTubeClient(
             token_file_env="YT_SURAJSUMANSURAJ_TOKEN_FILE",
             token_json_env="YT_SURAJSUMANSURAJ_TOKEN_JSON",
         )
         yt_res = yt.upload_video(
-            file_path=local_path, title=title, description=description
+            file_path=yt_branded_path, title=title, description=description
         )
 
-    meta = MetaClient()
-    fb_res = meta.post_facebook_video(
-        page_id=config.FB_PAGE_SURAJSUMANSURAJ,
-        video_url=public_url,
-        title=title,
-        description=description,
-    )
+        meta = MetaClient()
+        fb_res = meta.post_facebook_video_file(
+            page_id=config.FB_PAGE_SURAJSUMANSURAJ,
+            video_path=fb_hindi_path,
+            title=title,
+            description=description,
+        )
 
     drive.delete_file(file_id)
     return {
         "posted": True,
         "deleted_from_drive": True,
+        "logo_applied": True,
+        "fb_hindi_dubbed": True,
         "file_id": file_id,
         "title": title,
         "youtube_id": yt_res.get("id"),
@@ -287,36 +297,48 @@ def run_reaction_webhook_job(
     )
     tag_list = tags or ["motivation", "mindset", "shorts", "surajthoughts"]
 
+    logo_path = Path(__file__).resolve().parent / config.BRAND_LOGO_FILE
+
     with tempfile.TemporaryDirectory() as tmpdir:
-        local_path = Path(tmpdir) / "reaction_video.mp4"
+        raw_path = Path(tmpdir) / "reaction_video.mp4"
+        yt_branded_path = Path(tmpdir) / "yt_reaction_branded.mp4"
+        fb_hindi_path = Path(tmpdir) / "fb_reaction_hindi_branded.mp4"
+
         with requests.get(video_url, stream=True, timeout=120) as resp:
             resp.raise_for_status()
-            with open(local_path, "wb") as fh:
+            with open(raw_path, "wb") as fh:
                 for chunk in resp.iter_content(chunk_size=1024 * 1024):
                     if chunk:
                         fh.write(chunk)
+
+        add_logo_watermark(raw_path, yt_branded_path, logo_path)
+        build_hindi_branded_video(
+            raw_path, fb_hindi_path, logo_path, fallback_title=title
+        )
 
         yt = YouTubeClient(
             token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
             token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
         )
         yt_res = yt.upload_video(
-            file_path=local_path,
+            file_path=yt_branded_path,
             title=title,
             description=desc,
             tags=tag_list,
             notify_subscribers=True,
         )
 
-    meta = MetaClient()
-    fb_res = meta.post_facebook_video(
-        page_id=config.FB_PAGE_SURAJSUMAN_REACTION,
-        video_url=video_url,
-        title=title,
-        description=desc,
-    )
+        meta = MetaClient()
+        fb_res = meta.post_facebook_video_file(
+            page_id=config.FB_PAGE_SURAJSUMAN_REACTION,
+            video_path=fb_hindi_path,
+            title=title,
+            description=desc,
+        )
     return {
         "uploaded": True,
+        "logo_applied": True,
+        "fb_hindi_dubbed": True,
         "youtube_id": yt_res.get("id"),
         "facebook_id": fb_res.get("id"),
     }

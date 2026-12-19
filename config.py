@@ -26,6 +26,9 @@ class YouTubeToFacebookMapping:
 DRIVE_YT_FB_FOLDER_ID = "1qt0UVmpeC21AfTdVQEdD4kD7ND51SGeO"
 DRIVE_IG_REELS_FOLDER_ID = "1Z2AJhpg6TxTGnB01sf7H3TwWiF6oeRw6"
 
+# Local brand logo path (relative to repo root)
+BRAND_LOGO_FILE = "assets/brand_logo.jpg"
+
 # Facebook Page IDs
 FB_PAGE_SURAJSUMANSURAJ = "1483652811501441"
 FB_PAGE_SURAJSUMAN_REACTION = "1506884909182272"

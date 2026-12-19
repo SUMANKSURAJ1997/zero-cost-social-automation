@@ -93,6 +93,24 @@ class MetaClient:
         )
         return self._raise_for_graph_error(resp)
 
+    def post_facebook_video_file(
+        self, page_id: str, video_path: Any, title: str, description: str
+    ) -> Dict[str, Any]:
+        """Upload and publish a local video file directly to a Facebook Page."""
+        token = self._get_page_token(page_id)
+        with open(video_path, "rb") as fh:
+            resp = requests.post(
+                f"https://graph-video.facebook.com/v21.0/{page_id}/videos",
+                data={
+                    "title": title,
+                    "description": description,
+                    "access_token": token,
+                },
+                files={"source": fh},
+                timeout=300,
+            )
+        return self._raise_for_graph_error(resp)
+
     def _wait_for_ig_container(
         self, creation_id: str, max_wait_sec: int = 180
     ) -> None:
