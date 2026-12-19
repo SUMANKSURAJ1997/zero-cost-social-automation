@@ -72,7 +72,7 @@ def build_ig_reel_caption(filename: Optional[str]) -> str:
 def run_drive_to_yt_fb(
     hour_override: Optional[int] = None, force: bool = False
 ) -> Dict[str, Any]:
-    """Post 1 video from Drive to YouTube (@surajsumansuraj-f5b) & FB, then delete."""
+    """Post 1 video from Drive to YouTube (@surajsumansuraj-f5b & @surajthoughts) & FB, then delete."""
     date_str, hour, _ = get_ist_now()
     eff_hour = hour if hour_override is None else hour_override
     if eff_hour not in config.SLOTS_4X_HOURS and not force:
@@ -108,24 +108,40 @@ def run_drive_to_yt_fb(
             file_path=yt_branded_path, title=title, description=description
         )
 
-        meta = MetaClient()
-        fb_res = meta.post_facebook_video_file(
-            page_id=config.FB_PAGE_SURAJSUMANSURAJ,
-            video_path=fb_hindi_path,
-            title=title,
-            description=description,
+        yt_thoughts = YouTubeClient(
+            token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
+            token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
         )
+        yt_thoughts_res = yt_thoughts.upload_video(
+            file_path=yt_branded_path, title=title, description=description
+        )
+
+        fb_id = None
+        fb_error = None
+        try:
+            meta = MetaClient()
+            fb_res = meta.post_facebook_video_file(
+                page_id=config.FB_PAGE_SURAJSUMANSURAJ,
+                video_path=fb_hindi_path,
+                title=title,
+                description=description,
+            )
+            fb_id = fb_res.get("id")
+        except Exception as exc:  # noqa: BLE001
+            fb_error = str(exc)
 
     drive.delete_file(file_id)
     return {
         "posted": True,
         "deleted_from_drive": True,
         "logo_applied": True,
-        "fb_hindi_dubbed": True,
+        "fb_hindi_dubbed": fb_id is not None,
         "file_id": file_id,
         "title": title,
-        "youtube_id": yt_res.get("id"),
-        "facebook_id": fb_res.get("id"),
+        "youtube_surajsumansuraj_id": yt_res.get("id"),
+        "youtube_surajthoughts_id": yt_thoughts_res.get("id"),
+        "facebook_id": fb_id,
+        "facebook_error": fb_error,
     }
 
 
