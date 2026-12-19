@@ -81,11 +81,13 @@ def _run_drive_folder_to_yt_fb(
     fb_page_id: str,
     hour_override: Optional[int] = None,
     force: bool = False,
+    allowed_hours: Optional[set[int]] = None,
 ) -> Dict[str, Any]:
     """Shared helper: download 1 video from Drive, watermark, upload to YT & FB, delete."""
     date_str, hour, _ = get_ist_now()
     eff_hour = hour if hour_override is None else hour_override
-    if eff_hour not in config.SLOTS_4X_HOURS and not force:
+    valid_hours = allowed_hours if allowed_hours is not None else config.SLOTS_4X_HOURS
+    if eff_hour not in valid_hours and not force:
         return {"skipped": True, "reason": "outside-scheduled-hours", "hour": eff_hour}
 
     drive = DriveClient()
@@ -157,6 +159,7 @@ def run_drive_to_yt_fb(
         fb_page_id=config.FB_PAGE_SURAJSUMANSURAJ,
         hour_override=hour_override,
         force=force,
+        allowed_hours=config.DRIVE_YT_FB_HOURS,
     )
 
 
@@ -171,6 +174,7 @@ def run_drive_reaction_to_yt_fb(
         fb_page_id=config.FB_PAGE_SURAJSUMAN_REACTION,
         hour_override=hour_override,
         force=force,
+        allowed_hours=config.DRIVE_REACTION_YT_FB_HOURS,
     )
 
 
