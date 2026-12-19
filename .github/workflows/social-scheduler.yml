@@ -4,10 +4,12 @@ on:
   schedule:
     # Runs at :00 and :30 every hour UTC (matches :00 and :30 IST since IST is UTC+5:30)
     - cron: "0,30 * * * *"
+  repository_dispatch:
+    types: [reaction]
   workflow_dispatch:
     inputs:
       job:
-        description: "Optional specific job (drive_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb)"
+        description: "Optional specific job (drive_yt_fb, drive_reaction_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction)"
         required: false
         default: ""
       force:
@@ -15,6 +17,22 @@ on:
         type: boolean
         required: false
         default: false
+      video_url:
+        description: "Video URL (when job=reaction)"
+        required: false
+        default: ""
+      title:
+        description: "Video title (when job=reaction)"
+        required: false
+        default: ""
+      description:
+        description: "Optional description (when job=reaction)"
+        required: false
+        default: ""
+      tags:
+        description: "Comma-separated tags (when job=reaction)"
+        required: false
+        default: ""
 
 jobs:
   run-scheduler:
@@ -38,8 +56,21 @@ jobs:
           YT_SURAJTHOUGHTS_TOKEN_JSON: ${{ secrets.YT_SURAJTHOUGHTS_TOKEN_JSON }}
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REACTION_VIDEO_URL: ${{ github.event.client_payload.videoUrl || github.event.client_payload.video_url || inputs.video_url }}
+          REACTION_TITLE: ${{ github.event.client_payload.title || inputs.title }}
+          REACTION_DESCRIPTION: ${{ github.event.client_payload.description || inputs.description }}
+          REACTION_TAGS: ${{ join(github.event.client_payload.tags, ',') || inputs.tags }}
         run: |
-          if [ -n "${{ inputs.job }}" ]; then
+          if [ "${{ github.event_name }}" = "repository_dispatch" ] || [ "${{ inputs.job }}" = "reaction" ]; then
+            ARGS=(--job reaction --video-url "$REACTION_VIDEO_URL" --title "$REACTION_TITLE")
+            if [ -n "$REACTION_DESCRIPTION" ]; then
+              ARGS+=(--description "$REACTION_DESCRIPTION")
+            fi
+            if [ -n "$REACTION_TAGS" ]; then
+              ARGS+=(--tags "$REACTION_TAGS")
+            fi
+            python runner.py "${ARGS[@]}"
+          elif [ -n "${{ inputs.job }}" ]; then
             FORCE_FLAG=""
             if [ "${{ inputs.force }}" = "true" ]; then
               FORCE_FLAG="--force"
