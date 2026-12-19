@@ -19,6 +19,7 @@ JOB_MAP: Dict[str, Callable[..., Dict[str, Any]]] = {
     "fb_7pages_ai": jobs.run_fb_7pages_ai_posts,
     "fb_psych_ai": jobs.run_fb_psychology_ai_posts,
     "yt_to_fb": jobs.run_yt_to_fb_sync,
+    "tier1_ai_video": jobs.run_tier1_ai_videos,
 }
 
 
@@ -44,15 +45,18 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
                 results["jobs"][name] = {"error": str(exc)}
     else:
         # :00 slot -> Instagram & Facebook scheduled jobs
-        for name in ("drive_ig_reel", "ig_ai", "fb_7pages_ai", "fb_psych_ai"):
+        for name in ("drive_ig_reel", "ig_ai", "fb_7pages_ai", "fb_psych_ai", "tier1_ai_video"):
             try:
                 results["jobs"][name] = JOB_MAP[name](hour_override=eff_hour)
             except Exception as exc:  # noqa: BLE001
                 results["jobs"][name] = {"error": str(exc)}
 
     # Check YouTube RSS -> Facebook Pages on every scheduler tick
+    # (Skip tier1_high since those channels are handled by Make.com)
     try:
-        results["jobs"]["yt_to_fb"] = jobs.run_yt_to_fb_sync()
+        results["jobs"]["yt_to_fb"] = jobs.run_yt_to_fb_sync(
+            exclude_groups={"tier1_high"}
+        )
     except Exception as exc:  # noqa: BLE001
         results["jobs"]["yt_to_fb"] = {"error": str(exc)}
 
