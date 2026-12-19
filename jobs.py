@@ -207,6 +207,43 @@ def run_drive_to_ig_reel(
     }
 
 
+_PAGE_CHARACTERS: Dict[str, str] = {
+    "psychology-simplified": "Psychology Guide (calm, clear, science-backed voice)",
+    "wealthwise": "Hinglish Money Mentor (relatable, simple Hinglish voice)",
+    "the-wealth-lab": "Wealth Strategist (practical, numbers-first voice)",
+    "unsolved-science": "Science Detective (curious, investigative voice)",
+    "animal-life": "Wild Wonder's Explorer (vivid, awe-inspired nature voice)",
+    "football-fifa": "Matchday Analyst (energetic, debate-sparking football voice)",
+    "miko": "Anime Storyteller (imaginative, cinematic what-if voice)",
+}
+
+
+def _build_structured_post_prompt(
+    account_name: str,
+    character: str,
+    niche: str,
+    date_str: str,
+    time_slot: str,
+    cta_instruction: str,
+    hashtags: str,
+    max_words: int = 120,
+) -> str:
+    """Build a consistent-character 5-part structured prompt (Hook -> Problem -> Breakdown -> Payoff -> CTA)."""
+    return (
+        f"Write an original post for '{account_name}' using the consistent character and voice: {character}.\n"
+        f"Niche: {niche}\n"
+        "Follow this exact 5-part structure:\n"
+        "1. Hook: 1 short curiosity-sparking or pattern-interrupt line.\n"
+        "2. Problem: 1 sentence identifying the target audience's common misconception or struggle.\n"
+        "3. Breakdown: 2-3 clear, easy-to-understand sentences explaining the core insight.\n"
+        "4. Payoff: 1 memorable takeaway.\n"
+        f"5. CTA: {cta_instruction}\n"
+        f"Include {hashtags}. Keep total length under {max_words} words. "
+        "Return only the ready-to-publish post text.\n\n"
+        f"date: {date_str}\ntimeSlot: {time_slot}\naccount: {account_name}"
+    )
+
+
 def run_ig_ai_posts(
     hour_override: Optional[int] = None, force: bool = False
 ) -> Dict[str, Any]:
@@ -218,15 +255,15 @@ def run_ig_ai_posts(
         return {"skipped": True, "reason": "outside-scheduled-hours", "hour": eff_hour}
 
     active_slot = slot_label or config.IG_AI_SLOTS[9]
-    prompt = (
-        "Write an inspiring, heartfelt Instagram caption for @suraj_suman_suraj "
-        "(Bhushan Mani Suraj) matching the provided date and timeSlot. "
-        "Focus on gratitude, morning/evening prayer, faith, or practical life lessons. "
-        "Include: (1) an emotional hook, (2) 2-3 short uplifting lines, "
-        "(3) a call-to-action like \"Type 'Amen' in the comments\" or a reflective question, "
-        "and (4) 5-7 relevant hashtags (#gratefulthankfulblessed #faith #dailyinspiration "
-        "#motivation #reels). Keep it under 100 words. Return only the ready-to-publish caption.\n\n"
-        f"date: {date_str}\ntimeSlot: {active_slot}"
+    prompt = _build_structured_post_prompt(
+        account_name="@suraj_suman_suraj",
+        character="Bhushan Mani Suraj (warm, grounded, inspiring voice)",
+        niche="Gratitude, morning/evening prayer, faith, and practical life lessons.",
+        date_str=date_str,
+        time_slot=active_slot,
+        cta_instruction="Ask viewers to comment 'Amen' or share their thought, and follow @suraj_suman_suraj daily.",
+        hashtags="5-7 relevant hashtags (#gratefulthankfulblessed #faith #dailyinspiration #motivation #reels)",
+        max_words=110,
     )
     fallback = (
         "Pause for a moment today and breathe in gratitude. "
@@ -267,13 +304,16 @@ def run_fb_7pages_ai_posts(
     meta = MetaClient()
     results = []
     for page in pages:
-        prompt = (
-            f"Write an original, engaging Facebook photo caption for the Page '{page.name}'. "
-            f"Niche: {page.niche} Tailor the topic to the date and timeSlot so every post feels fresh. "
-            "Include: (1) a strong hook, (2) 2-3 concise sentences of value, "
-            "(3) a short question to spark comments, and (4) 3-4 relevant hashtags. "
-            "Keep it under 110 words. Return only the ready-to-publish caption text.\n\n"
-            f"date: {date_str}\ntimeSlot: {active_slot}\npageName: {page.name}"
+        character = _PAGE_CHARACTERS.get(page.slug, f"{page.name} Host (consistent, engaging voice)")
+        prompt = _build_structured_post_prompt(
+            account_name=page.name,
+            character=character,
+            niche=page.niche,
+            date_str=date_str,
+            time_slot=active_slot,
+            cta_instruction=f"End with a specific comment question plus a follow/subscribe CTA for {page.name}.",
+            hashtags="3-4 relevant hashtags",
+            max_words=120,
         )
         fallback = (
             f"Fresh perspective for {page.name} today! "
@@ -302,15 +342,15 @@ def run_fb_psychology_ai_posts(
         return {"skipped": True, "reason": "outside-scheduled-hours", "hour": eff_hour}
 
     active_slot = slot_label or config.FB_PSYCHOLOGY_SLOTS[9]
-    prompt = (
-        "Write an original, engaging, scientifically grounded psychology post for the "
-        "Facebook Page 'Psychology Simplified'. Tailor the topic to the provided date and "
-        "timeSlot so every post feels fresh and relevant. Include: (1) a curiosity-sparking hook, "
-        "(2) a clear 2-3 sentence explanation of a real psychological concept or cognitive bias, "
-        "(3) one practical takeaway, (4) a short question to encourage comments, and "
-        "(5) 3-5 relevant hashtags. Keep the total post under 140 words. "
-        "Return only the ready-to-publish Facebook post text.\n\n"
-        f"date: {date_str}\ntimeSlot: {active_slot}"
+    prompt = _build_structured_post_prompt(
+        account_name="Psychology Simplified",
+        character=_PAGE_CHARACTERS["psychology-simplified"],
+        niche="Scientifically grounded psychology, cognitive biases, mindset, and everyday human behavior.",
+        date_str=date_str,
+        time_slot=active_slot,
+        cta_instruction="End with a specific reflection question for comments and a follow CTA for Psychology Simplified.",
+        hashtags="3-5 relevant hashtags",
+        max_words=140,
     )
     fallback = (
         "Why do we remember unfinished tasks better than completed ones?\n\n"
