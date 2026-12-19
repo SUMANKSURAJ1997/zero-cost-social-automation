@@ -14,7 +14,12 @@ import config
 from clients.ai_client import generate_post_text
 from clients.drive_client import DriveClient, pick_video_under_limit
 from clients.meta_client import MetaClient
-from clients.video_processor import add_logo_watermark, build_hindi_branded_video
+from clients.video_processor import (
+    add_logo_watermark,
+    build_character_audio_video,
+    build_hindi_branded_video,
+    synthesize_tts,
+)
 from clients.youtube_client import YouTubeClient
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -459,6 +464,7 @@ def run_yt_to_fb_sync(
     force: bool = False,
     dry_run: bool = False,
     group_filter: Optional[str] = None,
+    exclude_groups: Optional[set[str]] = None,
 ) -> Dict[str, Any]:
     """Poll free YouTube RSS feeds for configured channels and post new videos to Facebook Pages."""
     del hour_override, force  # Runs on every scheduler tick; deduplicated via state file.
@@ -468,6 +474,8 @@ def run_yt_to_fb_sync(
     mappings = config.YOUTUBE_TO_FACEBOOK_MAPPINGS
     if group_filter:
         mappings = [m for m in mappings if m.group == group_filter]
+    if exclude_groups:
+        mappings = [m for m in mappings if m.group not in exclude_groups]
 
     meta = None if dry_run else MetaClient()
     summary: Dict[str, Any] = {
@@ -554,3 +562,97 @@ def run_yt_to_fb_sync(
                 )
 
     return summary
+
+
+TIER1_AI_VIDEO_PAGES: Tuple[Dict[str, str], ...] = (
+    {
+        "page_id": "1517203214800793",
+        "page_name": "Animal Life",
+        "channel_name": "Wild Wonder's Daily",
+        "image_file": "animal_life.jpg",
+        "voice": "en-US-BrianNeural",
+        "character": "Wild Wonder's Explorer",
+        "niche": "Wildlife behavior, animal survival secrets, and nature facts",
+        "cta": "Comment YES or NO below, and follow Animal Life for daily wildlife mysteries!",
+    },
+    {
+        "page_id": "1464217496764146",
+        "page_name": "UnsolvedScience",
+        "channel_name": "UnsolvedScience",
+        "image_file": "unsolved_science.jpg",
+        "voice": "en-US-AndrewNeural",
+        "character": "Science Detective",
+        "niche": "Mind-bending science mysteries, space paradoxes, and human brain facts",
+        "cta": "Which mystery should we solve next? Comment below and follow UnsolvedScience!",
+    },
+)
+
+
+def run_tier1_ai_videos(
+    hour_override: Optional[int] = None, force: bool = False
+) -> Dict[str, Any]:
+    """Generate and post structured AI voiceover videos for Tier 1 pages with consistent character."""
+    date_str, hour, _ = get_ist_now()
+    eff_hour = hour if hour_override is None else hour_override
+    if eff_hour not in config.FB_7PAGES_SLOTS and not force:
+        return {"skipped": True, "reason": "outside-scheduled-hours", "hour": eff_hour}
+
+    slot_label = config.FB_7PAGES_SLOTS.get(eff_hour, "Daily Feature")
+    meta = MetaClient()
+    fallback_logo = Path(__file__).resolve().parent / config.BRAND_LOGO_FILE
+    posted: List[Dict[str, Any]] = []
+
+    for item in TIER1_AI_VIDEO_PAGES:
+        prompt = (
+            f"Write a crisp 45-second spoken video script (90-115 words, plain spoken English only, "
+            f"no stage directions or markdown) for {item['channel_name']} hosted by {item['character']}.\n"
+            f"Niche: {item['niche']}\nSlot: {slot_label} ({date_str})\n"
+            "Follow this exact 5-part structure:\n"
+            "1. Pattern-interrupt hook (1 short question or surprising fact)\n"
+            "2. Common audience misconception/problem\n"
+            "3. Clear 2-point explanation in simple everyday words\n"
+            "4. Satisfying payoff takeaway\n"
+            f"5. End with this exact CTA: {item['cta']}"
+        )
+        fallback_script = (
+            f"Have you ever wondered why nature and science still surprise experts every single day? "
+            f"Most people skip the real reason behind {item['niche'].lower()}. "
+            f"Here is the simple truth: small hidden patterns drive the biggest outcomes we see around us. "
+            f"{item['cta']}"
+        )
+        script = generate_post_text(prompt, fallback_script)
+        title = f"{item['channel_name']} — {slot_label}"
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            img_path = tmp_path / item["image_file"]
+            audio_path = tmp_path / "voiceover.mp3"
+            video_path = tmp_path / "tier1_ai_video.mp4"
+
+            card_url = f"{config.CARD_BASE_URL}/{item['image_file']}"
+            try:
+                resp = requests.get(card_url, timeout=30)
+                resp.raise_for_status()
+                img_path.write_bytes(resp.content)
+            except Exception:  # noqa: BLE001
+                img_path = fallback_logo
+
+            synthesize_tts(script, audio_path, voice=item["voice"])
+            build_character_audio_video(img_path, audio_path, video_path)
+
+            fb_res = meta.post_facebook_video_file(
+                page_id=item["page_id"],
+                video_path=video_path,
+                title=title,
+                description=f"{script}\n\n#shorts #viral",
+            )
+            posted.append(
+                {
+                    "page": item["page_name"],
+                    "character": item["character"],
+                    "voice": item["voice"],
+                    "facebook_id": fb_res.get("id"),
+                }
+            )
+
+    return {"posted_count": len(posted), "results": posted}
