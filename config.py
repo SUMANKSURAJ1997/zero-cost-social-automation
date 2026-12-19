@@ -24,6 +24,7 @@ class YouTubeToFacebookMapping:
 
 # Google Drive Folder IDs
 DRIVE_YT_FB_FOLDER_ID = "1qt0UVmpeC21AfTdVQEdD4kD7ND51SGeO"
+DRIVE_REACTION_FOLDER_ID = "1JkB4eXAqUFeA7uynH211UdWsKBVGwFyw"
 DRIVE_IG_REELS_FOLDER_ID = "1Z2AJhpg6TxTGnB01sf7H3TwWiF6oeRw6"
 
 # Local brand logo path (relative to repo root)

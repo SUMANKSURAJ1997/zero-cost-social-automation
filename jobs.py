@@ -69,17 +69,22 @@ def build_ig_reel_caption(filename: Optional[str]) -> str:
     return f"{text}\n\nType 'Amen' in the comments 🙏✨\n\n{default_tags}"
 
 
-def run_drive_to_yt_fb(
-    hour_override: Optional[int] = None, force: bool = False
+def _run_drive_folder_to_yt_fb(
+    folder_id: str,
+    yt_token_file_env: str,
+    yt_token_json_env: str,
+    fb_page_id: str,
+    hour_override: Optional[int] = None,
+    force: bool = False,
 ) -> Dict[str, Any]:
-    """Post 1 video from Drive to YouTube (@surajsumansuraj-f5b & @surajthoughts) & FB, then delete."""
+    """Shared helper: download 1 video from Drive, watermark, upload to YT & FB, delete."""
     date_str, hour, _ = get_ist_now()
     eff_hour = hour if hour_override is None else hour_override
     if eff_hour not in config.SLOTS_4X_HOURS and not force:
         return {"skipped": True, "reason": "outside-scheduled-hours", "hour": eff_hour}
 
     drive = DriveClient()
-    files = drive.list_videos(config.DRIVE_YT_FB_FOLDER_ID)
+    files = drive.list_videos(folder_id)
     chosen = pick_video_under_limit(files)
     if not chosen:
         return {"skipped": True, "reason": "no-videos-in-drive-folder", "date": date_str}
@@ -101,18 +106,10 @@ def run_drive_to_yt_fb(
         )
 
         yt = YouTubeClient(
-            token_file_env="YT_SURAJSUMANSURAJ_TOKEN_FILE",
-            token_json_env="YT_SURAJSUMANSURAJ_TOKEN_JSON",
+            token_file_env=yt_token_file_env,
+            token_json_env=yt_token_json_env,
         )
         yt_res = yt.upload_video(
-            file_path=yt_branded_path, title=title, description=description
-        )
-
-        yt_thoughts = YouTubeClient(
-            token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
-            token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
-        )
-        yt_thoughts_res = yt_thoughts.upload_video(
             file_path=yt_branded_path, title=title, description=description
         )
 
@@ -121,7 +118,7 @@ def run_drive_to_yt_fb(
         try:
             meta = MetaClient()
             fb_res = meta.post_facebook_video_file(
-                page_id=config.FB_PAGE_SURAJSUMANSURAJ,
+                page_id=fb_page_id,
                 video_path=fb_hindi_path,
                 title=title,
                 description=description,
@@ -138,11 +135,38 @@ def run_drive_to_yt_fb(
         "fb_hindi_dubbed": fb_id is not None,
         "file_id": file_id,
         "title": title,
-        "youtube_surajsumansuraj_id": yt_res.get("id"),
-        "youtube_surajthoughts_id": yt_thoughts_res.get("id"),
+        "youtube_id": yt_res.get("id"),
         "facebook_id": fb_id,
         "facebook_error": fb_error,
     }
+
+
+def run_drive_to_yt_fb(
+    hour_override: Optional[int] = None, force: bool = False
+) -> Dict[str, Any]:
+    """Post 1 video from Mind Hacks Drive to @surajsumansuraj-f5b & FB surajsumansuraj."""
+    return _run_drive_folder_to_yt_fb(
+        folder_id=config.DRIVE_YT_FB_FOLDER_ID,
+        yt_token_file_env="YT_SURAJSUMANSURAJ_TOKEN_FILE",
+        yt_token_json_env="YT_SURAJSUMANSURAJ_TOKEN_JSON",
+        fb_page_id=config.FB_PAGE_SURAJSUMANSURAJ,
+        hour_override=hour_override,
+        force=force,
+    )
+
+
+def run_drive_reaction_to_yt_fb(
+    hour_override: Optional[int] = None, force: bool = False
+) -> Dict[str, Any]:
+    """Post 1 video from REACTION Drive to @surajthoughts & FB SurajSuman."""
+    return _run_drive_folder_to_yt_fb(
+        folder_id=config.DRIVE_REACTION_FOLDER_ID,
+        yt_token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
+        yt_token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
+        fb_page_id=config.FB_PAGE_SURAJSUMAN_REACTION,
+        hour_override=hour_override,
+        force=force,
+    )
 
 
 def run_drive_to_ig_reel(

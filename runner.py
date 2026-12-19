@@ -13,6 +13,7 @@ load_dotenv()
 
 JOB_MAP: Dict[str, Callable[..., Dict[str, Any]]] = {
     "drive_yt_fb": jobs.run_drive_to_yt_fb,
+    "drive_reaction_yt_fb": jobs.run_drive_reaction_to_yt_fb,
     "drive_ig_reel": jobs.run_drive_to_ig_reel,
     "ig_ai": jobs.run_ig_ai_posts,
     "fb_7pages_ai": jobs.run_fb_7pages_ai_posts,
@@ -34,9 +35,13 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
         "jobs": {},
     }
 
-    # :30 slot -> Drive to YouTube & Facebook
+    # :30 slot -> Drive to YouTube & Facebook (Mind Hacks + REACTION)
     if 20 <= eff_min <= 45:
-        results["jobs"]["drive_yt_fb"] = jobs.run_drive_to_yt_fb(hour_override=eff_hour)
+        for name in ("drive_yt_fb", "drive_reaction_yt_fb"):
+            try:
+                results["jobs"][name] = JOB_MAP[name](hour_override=eff_hour)
+            except Exception as exc:  # noqa: BLE001
+                results["jobs"][name] = {"error": str(exc)}
     else:
         # :00 slot -> Instagram & Facebook scheduled jobs
         for name in ("drive_ig_reel", "ig_ai", "fb_7pages_ai", "fb_psych_ai"):
