@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Tuple
 
 import requests
 
@@ -94,10 +95,12 @@ def translate_video_audio_to_hindi(
                         "parts": [
                             {
                                 "text": (
-                                    "Listen to the English speech in this video and translate "
-                                    "it into natural, engaging spoken Hindi (Devanagari script) "
-                                    "for a voiceover of roughly the same duration. "
-                                    "Return ONLY the spoken Hindi text with no markdown or notes."
+                                    "Listen to the English speech in this video and rewrite it "
+                                    "into natural, conversational Indian Hindi (Devanagari script) "
+                                    "like a real human storyteller speaking on Reels/Shorts. "
+                                    "Use everyday spoken words, short punchy sentences, and natural "
+                                    "commas for breathing pauses. Avoid stiff textbook Hindi. "
+                                    "Match the video's length. Return ONLY the spoken Hindi text."
                                 )
                             },
                             {
@@ -131,21 +134,45 @@ def translate_video_audio_to_hindi(
     return generate_post_text(prompt, fallback_title or "इस वीडियो को अंत तक ज़रूर देखें!")
 
 
-async def _run_edge_tts(text: str, output_audio: Path, voice: str) -> None:
+async def _run_edge_tts(
+    text: str, output_audio: Path, voice: str, rate: str, pitch: str
+) -> None:
     import edge_tts
 
-    communicate = edge_tts.Communicate(text, voice)
+    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
     await communicate.save(str(output_audio))
 
 
 def synthesize_hindi_tts(
     hindi_text: str,
     output_audio: Path,
-    voice: str = "hi-IN-MadhurNeural",
+    voice: str = "",
+    rate: str = "+4%",
+    pitch: str = "-2Hz",
 ) -> Path:
-    """Synthesize Hindi voiceover MP3 using free Microsoft Edge neural TTS."""
-    asyncio.run(_run_edge_tts(hindi_text, output_audio, voice))
+    """Synthesize natural conversational Hindi voiceover MP3 using Edge neural TTS."""
+    chosen_voice = voice or os.getenv("HINDI_TTS_VOICE", "hi-IN-MadhurNeural").strip()
+    asyncio.run(_run_edge_tts(hindi_text, output_audio, chosen_voice, rate, pitch))
     return output_audio
+
+
+def _probe_video_dimensions(input_video: Path) -> Tuple[int, int]:
+    """Return (width, height) of the primary video stream using ffprobe."""
+    cmd = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-select_streams",
+        "v:0",
+        "-show_entries",
+        "stream=width,height",
+        "-of",
+        "csv=p=0:s=x",
+        str(input_video),
+    ]
+    out = subprocess.check_output(cmd, text=True).strip()
+    w_str, h_str = out.split("x", 1)
+    return int(w_str), int(h_str)
 
 
 def build_hindi_branded_video(
@@ -153,15 +180,31 @@ def build_hindi_branded_video(
     output_video: Path,
     logo_path: Path,
     fallback_title: str = "",
+    remove_subtitles: bool = True,
 ) -> Path:
-    """Create a Facebook-ready video with Hindi dubbed voiceover and brand logo."""
+    """Create a Facebook-ready video with Hindi dubbed voiceover, subtitle removal, and brand logo."""
     if not logo_path.exists():
         raise FileNotFoundError(f"Brand logo not found at {logo_path}")
 
     hindi_text = translate_video_audio_to_hindi(input_video, fallback_title=fallback_title)
+    delogo_filter = ""
+    if remove_subtitles:
+        vw, vh = _probe_video_dimensions(input_video)
+        dx = max(1, int(vw * 0.05))
+        dy = max(1, int(vh * 0.66))
+        dw = max(10, min(vw - dx - 2, int(vw * 0.90)))
+        dh = max(10, min(vh - dy - 2, int(vh * 0.22)))
+        delogo_filter = f"[0:v]delogo=x={dx}:y={dy}:w={dw}:h={dh}[clean];"
+
     with tempfile.TemporaryDirectory() as tmpdir:
         hindi_mp3 = Path(tmpdir) / "hindi_voice.mp3"
         synthesize_hindi_tts(hindi_text, hindi_mp3)
+
+        video_chain = (
+            f"{delogo_filter}[1:v]scale=108:108[logo];[clean][logo]overlay=W-w-24:24[v];[2:a]apad[a]"
+            if delogo_filter
+            else "[1:v]scale=108:108[logo];[0:v][logo]overlay=W-w-24:24[v];[2:a]apad[a]"
+        )
 
         cmd = [
             "ffmpeg",
@@ -173,7 +216,7 @@ def build_hindi_branded_video(
             "-i",
             str(hindi_mp3),
             "-filter_complex",
-            "[1:v]scale=108:108[logo];[0:v][logo]overlay=W-w-24:24[v];[2:a]apad[a]",
+            video_chain,
             "-map",
             "[v]",
             "-map",
