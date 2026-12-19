@@ -47,6 +47,9 @@ IG_BRAND_IMAGE_URL = f"{CARD_BASE_URL}/suraj_suman_suraj.jpg"
 
 # IST Schedule Slots
 SLOTS_4X_HOURS = {9, 13, 18, 21}
+# YouTube Data API v3 allows 10,000 units/day (1,600/upload -> max 6/day total).
+DRIVE_YT_FB_HOURS = {9, 13, 21}
+DRIVE_REACTION_YT_FB_HOURS = {9, 18, 21}
 
 IG_AI_SLOTS: Dict[int, str] = {
     9: "9:00 AM IST Morning Prayer & Gratitude",
