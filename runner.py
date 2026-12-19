@@ -17,6 +17,7 @@ JOB_MAP: Dict[str, Callable[..., Dict[str, Any]]] = {
     "ig_ai": jobs.run_ig_ai_posts,
     "fb_7pages_ai": jobs.run_fb_7pages_ai_posts,
     "fb_psych_ai": jobs.run_fb_psychology_ai_posts,
+    "yt_to_fb": jobs.run_yt_to_fb_sync,
 }
 
 
@@ -44,6 +45,12 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
             except Exception as exc:  # noqa: BLE001
                 results["jobs"][name] = {"error": str(exc)}
 
+    # Check YouTube RSS -> Facebook Pages on every scheduler tick
+    try:
+        results["jobs"]["yt_to_fb"] = jobs.run_yt_to_fb_sync()
+    except Exception as exc:  # noqa: BLE001
+        results["jobs"]["yt_to_fb"] = {"error": str(exc)}
+
     return results
 
 
@@ -62,6 +69,8 @@ def main() -> int:
     parser.add_argument("--hour", type=int, default=None, help="Override IST hour (0-23)")
     parser.add_argument("--minute", type=int, default=None, help="Override IST minute (0-59)")
     parser.add_argument("--force", action="store_true", help="Ignore schedule hour check")
+    parser.add_argument("--dry-run", action="store_true", help="Preview without posting (yt_to_fb)")
+    parser.add_argument("--group", default=None, help="Filter channel group for yt_to_fb (tier1_high, tier2_medium, tier3_early)")
     parser.add_argument("--video-url", default=None, help="Video URL for --job reaction")
     parser.add_argument("--title", default=None, help="Video title for --job reaction")
     parser.add_argument("--description", default=None, help="Optional description for --job reaction")
@@ -83,6 +92,8 @@ def main() -> int:
             description=args.description,
             tags=tag_list,
         )
+    elif args.job == "yt_to_fb":
+        output = jobs.run_yt_to_fb_sync(dry_run=args.dry_run, group_filter=args.group)
     else:
         output = JOB_MAP[args.job](hour_override=args.hour, force=args.force)
 

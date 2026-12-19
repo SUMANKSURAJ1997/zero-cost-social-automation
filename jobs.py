@@ -1,7 +1,9 @@
 """Job definitions migrated from Zapier scheduled and webhook workflows."""
 
+import json
 import re
 import tempfile
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -318,3 +320,175 @@ def run_reaction_webhook_job(
         "youtube_id": yt_res.get("id"),
         "facebook_id": fb_res.get("id"),
     }
+
+
+def build_yt_to_fb_post_message(
+    channel_name: str,
+    title: Optional[str],
+    description: Optional[str],
+) -> str:
+    """Format a Facebook Page post message from a YouTube video's title and description."""
+    safe_title = (title or f"New video on {channel_name}!").strip()
+    raw_desc = (description or "").strip()
+    if not raw_desc:
+        return f"{safe_title}\n\nWatch now!"
+    first_paragraph = re.split(r"\n\s*\n", raw_desc, maxsplit=1)[0].strip() or raw_desc
+    snippet = (
+        f"{first_paragraph[:257]}..."
+        if len(first_paragraph) > 260
+        else first_paragraph
+    )
+    return f"{safe_title}\n\n{snippet}"
+
+
+def fetch_youtube_rss_videos(channel_id: str, max_items: int = 10) -> List[Dict[str, str]]:
+    """Fetch recent videos from a channel's free public YouTube Atom RSS feed."""
+    url = f"https://www.youtube.com/feeds/videos.xml?channel_id={channel_id}"
+    resp = requests.get(url, timeout=20)
+    resp.raise_for_status()
+
+    ns = {
+        "atom": "http://www.w3.org/2005/Atom",
+        "yt": "http://www.youtube.com/xml/schemas/2015",
+        "media": "http://search.yahoo.com/mrss/",
+    }
+    root = ET.fromstring(resp.text)
+    videos: List[Dict[str, str]] = []
+    for entry in root.findall("atom:entry", ns)[:max_items]:
+        vid_el = entry.find("yt:videoId", ns)
+        title_el = entry.find("atom:title", ns)
+        pub_el = entry.find("atom:published", ns)
+        desc_el = entry.find("media:group/media:description", ns)
+        if vid_el is None or not vid_el.text:
+            continue
+        video_id = vid_el.text.strip()
+        videos.append(
+            {
+                "id": video_id,
+                "title": (title_el.text or "").strip() if title_el is not None else "",
+                "description": (desc_el.text or "").strip() if desc_el is not None else "",
+                "published": (pub_el.text or "").strip() if pub_el is not None else "",
+                "link": f"https://www.youtube.com/watch?v={video_id}",
+            }
+        )
+    return videos
+
+
+def _load_seen_state(state_path: Path) -> Dict[str, List[str]]:
+    if not state_path.exists():
+        return {}
+    try:
+        data = json.loads(state_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return {k: list(v) for k, v in data.items() if isinstance(v, list)}
+    except Exception:
+        pass
+    return {}
+
+
+def _save_seen_state(state_path: Path, state: Dict[str, List[str]]) -> None:
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    trimmed = {k: v[-100:] for k, v in state.items()}
+    state_path.write_text(json.dumps(trimmed, indent=2), encoding="utf-8")
+
+
+def run_yt_to_fb_sync(
+    hour_override: Optional[int] = None,
+    force: bool = False,
+    dry_run: bool = False,
+    group_filter: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Poll free YouTube RSS feeds for configured channels and post new videos to Facebook Pages."""
+    del hour_override, force  # Runs on every scheduler tick; deduplicated via state file.
+    state_path = Path(__file__).resolve().parent / config.YT_FB_STATE_FILE
+    seen_state = _load_seen_state(state_path)
+
+    mappings = config.YOUTUBE_TO_FACEBOOK_MAPPINGS
+    if group_filter:
+        mappings = [m for m in mappings if m.group == group_filter]
+
+    meta = None if dry_run else MetaClient()
+    summary: Dict[str, Any] = {
+        "dry_run": dry_run,
+        "group": group_filter or "all",
+        "channels_checked": 0,
+        "bootstrapped": [],
+        "posted": [],
+        "errors": [],
+    }
+
+    for mapping in mappings:
+        summary["channels_checked"] += 1
+        try:
+            videos = fetch_youtube_rss_videos(mapping.channel_id)
+        except Exception as exc:  # noqa: BLE001
+            summary["errors"].append(
+                {"channel": mapping.channel_name, "stage": "rss_fetch", "error": str(exc)}
+            )
+            continue
+
+        if mapping.channel_id not in seen_state:
+            # First run for this channel: record existing videos so we don't spam old uploads.
+            seen_state[mapping.channel_id] = [v["id"] for v in videos]
+            if not dry_run:
+                _save_seen_state(state_path, seen_state)
+            summary["bootstrapped"].append(
+                {
+                    "channel": mapping.channel_name,
+                    "page": mapping.page_name,
+                    "recorded_existing": len(videos),
+                }
+            )
+            continue
+
+        known_ids = set(seen_state[mapping.channel_id])
+        # RSS is newest-first; reverse so multiple new videos post in chronological order.
+        new_videos = [v for v in reversed(videos) if v["id"] not in known_ids]
+
+        for video in new_videos:
+            message = build_yt_to_fb_post_message(
+                mapping.channel_name, video["title"], video["description"]
+            )
+            if dry_run:
+                summary["posted"].append(
+                    {
+                        "channel": mapping.channel_name,
+                        "page": mapping.page_name,
+                        "video_id": video["id"],
+                        "title": video["title"],
+                        "link": video["link"],
+                        "dry_run": True,
+                    }
+                )
+                continue
+
+            try:
+                assert meta is not None
+                fb_res = meta.post_facebook_link(
+                    page_id=mapping.page_id,
+                    message=message,
+                    link_url=video["link"],
+                )
+                seen_state[mapping.channel_id].append(video["id"])
+                _save_seen_state(state_path, seen_state)
+                summary["posted"].append(
+                    {
+                        "channel": mapping.channel_name,
+                        "page": mapping.page_name,
+                        "video_id": video["id"],
+                        "title": video["title"],
+                        "facebook_id": fb_res.get("id"),
+                    }
+                )
+            except Exception as exc:  # noqa: BLE001
+                summary["errors"].append(
+                    {
+                        "channel": mapping.channel_name,
+                        "page": mapping.page_name,
+                        "video_id": video["id"],
+                        "stage": "fb_post",
+                        "error": str(exc),
+                    }
+                )
+
+    return summary

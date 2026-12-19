@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Optional specific job (drive_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai)"
+        description: "Optional specific job (drive_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb)"
         required: false
         default: ""
       force:

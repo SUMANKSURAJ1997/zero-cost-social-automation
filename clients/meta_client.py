@@ -52,6 +52,18 @@ class MetaClient:
         )
         return self._raise_for_graph_error(resp)
 
+    def post_facebook_link(
+        self, page_id: str, message: str, link_url: str
+    ) -> Dict[str, Any]:
+        """Publish a link post (e.g. YouTube video) to a Facebook Page."""
+        token = self._get_page_token(page_id)
+        resp = requests.post(
+            f"{GRAPH_BASE}/{page_id}/feed",
+            data={"message": message, "link": link_url, "access_token": token},
+            timeout=30,
+        )
+        return self._raise_for_graph_error(resp)
+
     def post_facebook_photo(
         self, page_id: str, image_url: str, caption: str
     ) -> Dict[str, Any]:

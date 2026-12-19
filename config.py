@@ -13,6 +13,15 @@ class FacebookPageConfig:
     niche: str
 
 
+@dataclass(frozen=True)
+class YouTubeToFacebookMapping:
+    channel_id: str
+    channel_name: str
+    page_id: str
+    page_name: str
+    group: str = "tier3_early"
+
+
 # Google Drive Folder IDs
 DRIVE_YT_FB_FOLDER_ID = "1qt0UVmpeC21AfTdVQEdD4kD7ND51SGeO"
 DRIVE_IG_REELS_FOLDER_ID = "1Z2AJhpg6TxTGnB01sf7H3TwWiF6oeRw6"
@@ -125,4 +134,68 @@ FACEBOOK_7_PAGES: List[FacebookPageConfig] = [
             "and adventure prompts in English."
         ),
     ),
+]
+
+YT_FB_STATE_FILE = "state/yt_to_fb_seen.json"
+
+YOUTUBE_TO_FACEBOOK_MAPPINGS: List[YouTubeToFacebookMapping] = [
+    YouTubeToFacebookMapping(
+        channel_id="UCHacVMLp7bHDC7e4eoPi9Dw",
+        channel_name="Psychology Simplified",
+        page_id="150546121480843",
+        page_name="Psychology Simplified",
+        group="tier3_early",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UClyTaG_r431PZoQstNv1uQQ",
+        channel_name="Miko",
+        page_id="1531122606742642",
+        page_name="Miko",
+        group="tier3_early",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UCsvHrr4kuqFmlO4v7MwydCA",
+        channel_name="The Wealth Lab",
+        page_id="1607926849060692",
+        page_name="The wealth Lab",
+        group="tier3_early",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UCtA_SV-25hvz4p0P-YD2wPA",
+        channel_name="fifalife",
+        page_id="1338716722668250",
+        page_name="Seasonal Beauty",
+        group="tier3_early",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UCj-N9ruZT-znTWPp1c_q6SQ",
+        channel_name="Wealth Wise",
+        page_id="1463249860202518",
+        page_name="History Life",
+        group="tier2_medium",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UCDjUnkht0HUXCnyEJghBgpA",
+        channel_name="Wild Wonder's Daily",
+        page_id="1517203214800793",
+        page_name="Animal Life",
+        group="tier1_high",
+    ),
+    YouTubeToFacebookMapping(
+        channel_id="UCBtsvnUdmNA2JZHCq5Fhy5Q",
+        channel_name="UnsolvedScience",
+        page_id="1464217496764146",
+        page_name="UnsolvedScience",
+        group="tier1_high",
+    ),
+]
+
+YOUTUBE_MONETIZATION_GROUPS: Dict[str, List[str]] = {
+    "tier1_high": ["Wild Wonder's Daily", "UnsolvedScience_Suraj"],
+    "tier2_medium": ["Wealth Wise", "surajsumansuraj", "Surajthoughts"],
+    "tier3_early": ["fifalife", "The Wealth Lab", "Psychology Simplified", "Miko"],
+}
+
+TIER1_MONETIZATION_CHANNELS: List[YouTubeToFacebookMapping] = [
+    m for m in YOUTUBE_TO_FACEBOOK_MAPPINGS if m.group == "tier1_high"
 ]
