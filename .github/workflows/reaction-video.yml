@@ -1,0 +1,45 @@
+name: Reaction Video to YouTube & Facebook
+
+on:
+  workflow_dispatch:
+    inputs:
+      videoUrl:
+        description: "Public video URL"
+        required: true
+      title:
+        description: "Video title"
+        required: true
+      description:
+        description: "Optional description"
+        required: false
+        default: ""
+      tags:
+        description: "Optional comma-separated tags"
+        required: false
+        default: ""
+
+jobs:
+  upload-reaction:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Upload reaction video
+        env:
+          YT_SURAJTHOUGHTS_TOKEN_JSON: ${{ secrets.YT_SURAJTHOUGHTS_TOKEN_JSON }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: |
+          python runner.py --job reaction \
+            --video-url "${{ inputs.videoUrl }}" \
+            --title "${{ inputs.title }}" \
+            --description "${{ inputs.description }}" \
+            --tags "${{ inputs.tags }}"

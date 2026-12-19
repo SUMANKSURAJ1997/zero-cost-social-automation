@@ -1,0 +1,62 @@
+"""YouTube Data API v3 client for uploading videos."""
+
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+
+from clients.google_auth import YOUTUBE_SCOPES, load_credentials
+
+
+class YouTubeClient:
+    """Wrapper around YouTube Data API v3."""
+
+    def __init__(self, token_file_env: str, token_json_env: str) -> None:
+        creds = load_credentials(
+            scopes=YOUTUBE_SCOPES,
+            token_file_env=token_file_env,
+            token_json_env=token_json_env,
+        )
+        self.service = build("youtube", "v3", credentials=creds)
+
+    def upload_video(
+        self,
+        file_path: Path,
+        title: str,
+        description: str,
+        tags: Optional[List[str]] = None,
+        privacy_status: str = "public",
+        default_language: str = "en",
+        notify_subscribers: bool = True,
+    ) -> Dict[str, Any]:
+        """Upload a local video file to YouTube using resumable upload."""
+        snippet: Dict[str, Any] = {
+            "title": title[:100],
+            "description": description,
+            "defaultLanguage": default_language,
+        }
+        if tags:
+            snippet["tags"] = tags
+
+        body = {
+            "snippet": snippet,
+            "status": {
+                "privacyStatus": privacy_status,
+                "selfDeclaredMadeForKids": False,
+            },
+        }
+        media = MediaFileUpload(
+            str(file_path), chunksize=8 * 1024 * 1024, resumable=True
+        )
+        request = self.service.videos().insert(
+            part="snippet,status",
+            body=body,
+            media_body=media,
+            notifySubscribers=notify_subscribers,
+        )
+
+        response = None
+        while response is None:
+            _, response = request.next_chunk()
+        return response
