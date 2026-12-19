@@ -10,7 +10,7 @@ def generate_post_text(prompt: str, fallback_text: str) -> str:
     if not api_key:
         return fallback_text
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-flash-lite-latest").strip()
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model}:generateContent?key={api_key}"
