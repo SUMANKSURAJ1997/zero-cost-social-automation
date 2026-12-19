@@ -143,6 +143,18 @@ async def _run_edge_tts(
     await communicate.save(str(output_audio))
 
 
+def synthesize_tts(
+    text: str,
+    output_audio: Path,
+    voice: str = "en-US-AndrewNeural",
+    rate: str = "+2%",
+    pitch: str = "+0Hz",
+) -> Path:
+    """Synthesize a consistent neural voiceover MP3 using Edge TTS."""
+    asyncio.run(_run_edge_tts(text, output_audio, voice, rate, pitch))
+    return output_audio
+
+
 def synthesize_hindi_tts(
     hindi_text: str,
     output_audio: Path,
@@ -152,8 +164,50 @@ def synthesize_hindi_tts(
 ) -> Path:
     """Synthesize natural conversational Hindi voiceover MP3 using Edge neural TTS."""
     chosen_voice = voice or os.getenv("HINDI_TTS_VOICE", "hi-IN-MadhurNeural").strip()
-    asyncio.run(_run_edge_tts(hindi_text, output_audio, chosen_voice, rate, pitch))
-    return output_audio
+    return synthesize_tts(hindi_text, output_audio, voice=chosen_voice, rate=rate, pitch=pitch)
+
+
+def build_character_audio_video(
+    image_path: Path,
+    audio_path: Path,
+    output_video: Path,
+) -> Path:
+    """Render a 1080x1920 vertical video from a consistent character/brand image and voiceover."""
+    if not image_path.exists():
+        raise FileNotFoundError(f"Character/brand image not found at {image_path}")
+    if not audio_path.exists():
+        raise FileNotFoundError(f"Audio file not found at {audio_path}")
+
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-loop",
+        "1",
+        "-i",
+        str(image_path),
+        "-i",
+        str(audio_path),
+        "-vf",
+        "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,format=yuv420p",
+        "-c:v",
+        "libx264",
+        "-tune",
+        "stillimage",
+        "-preset",
+        "fast",
+        "-crf",
+        "23",
+        "-c:a",
+        "aac",
+        "-b:a",
+        "128k",
+        "-shortest",
+        "-movflags",
+        "+faststart",
+        str(output_video),
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return output_video
 
 
 def _probe_video_dimensions(input_video: Path) -> Tuple[int, int]:
