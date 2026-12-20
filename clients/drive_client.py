@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaIoBaseDownload
+from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 from clients.google_auth import DRIVE_SCOPES, load_credentials
 
@@ -64,6 +64,38 @@ class DriveClient:
     def delete_file(self, file_id: str) -> None:
         """Permanently delete a file from Google Drive."""
         self.service.files().delete(fileId=file_id).execute()
+
+    def upsert_file(self, local_path: Path, mime_type: str) -> Dict[str, Any]:
+        """Create or update a file by name in Google Drive root and return its metadata."""
+        safe_name = local_path.name.replace("'", "\\'")
+        query = f"name = '{safe_name}' and trashed = false"
+        existing = (
+            self.service.files()
+            .list(q=query, fields="files(id, name)", pageSize=1)
+            .execute()
+            .get("files", [])
+        )
+        media = MediaFileUpload(str(local_path), mimetype=mime_type, resumable=False)
+        if existing:
+            file_id = existing[0]["id"]
+            return (
+                self.service.files()
+                .update(
+                    fileId=file_id,
+                    media_body=media,
+                    fields="id, name, webViewLink",
+                )
+                .execute()
+            )
+        return (
+            self.service.files()
+            .create(
+                body={"name": local_path.name},
+                media_body=media,
+                fields="id, name, webViewLink",
+            )
+            .execute()
+        )
 
 
 def pick_video_under_limit(
