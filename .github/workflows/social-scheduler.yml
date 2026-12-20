@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Optional specific job (drive_yt_fb, drive_reaction_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction)"
+        description: "Optional specific job (drive_yt_fb, drive_reaction_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction, daily_report)"
         required: false
         default: ""
       force:
@@ -70,6 +70,8 @@ jobs:
               ARGS+=(--tags "$REACTION_TAGS")
             fi
             python runner.py "${ARGS[@]}"
+          elif [ "${{ inputs.job }}" = "daily_report" ]; then
+            python daily_report.py --upload-drive
           elif [ -n "${{ inputs.job }}" ]; then
             FORCE_FLAG=""
             if [ "${{ inputs.force }}" = "true" ]; then
@@ -78,4 +80,16 @@ jobs:
             python runner.py --job "${{ inputs.job }}" $FORCE_FLAG
           else
             python runner.py --auto
+            # Update daily Excel report on Google Drive once per day at 16:00 UTC (21:30 IST)
+            if [ "$(date -u +%H:%M)" = "16:00" ] || [ "$(date -u +%H)" = "16" -a "$(date -u +%M)" -ge "25" -a "$(date -u +%M)" -le "35" ]; then
+              python daily_report.py --upload-drive
+            fi
           fi
+
+      - name: Upload daily report artifact (if generated)
+        if: hashFiles('all_accounts_upload_plan.xlsx') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-accounts-upload-plan
+          path: all_accounts_upload_plan.xlsx
+          retention-days: 30
