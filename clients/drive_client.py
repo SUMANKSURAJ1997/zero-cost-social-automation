@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from googleapiclient.discovery import build
+from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload, MediaIoBaseDownload
 
 from clients.google_auth import DRIVE_SCOPES, load_credentials
@@ -36,7 +37,7 @@ class DriveClient:
                 self.service.files()
                 .list(
                     q=query,
-                    fields="nextPageToken, files(id, name, mimeType, size, createdTime, videoMediaMetadata)",
+                    fields="nextPageToken, files(id, name, mimeType, size, createdTime, md5Checksum, videoMediaMetadata)",
                     orderBy="createdTime asc",
                     pageSize=page_size,
                     pageToken=page_token,
@@ -78,8 +79,8 @@ class DriveClient:
         )
         return created["id"]
 
-    def list_subfolder_video_names(self, parent_id: str, subfolder_name: str = "Uploaded") -> List[str]:
-        """List video filenames already moved into `subfolder_name` (for persistent dedup across runs)."""
+    def list_subfolder_videos(self, parent_id: str, subfolder_name: str = "Uploaded") -> List[Dict[str, Any]]:
+        """List video metadata dicts already moved into `subfolder_name`."""
         safe_name = subfolder_name.replace("'", "\\'")
         query = (
             f"'{parent_id}' in parents and name = '{safe_name}' "
@@ -93,7 +94,11 @@ class DriveClient:
         )
         if not existing:
             return []
-        return [f.get("name", "") for f in self.list_videos(existing[0]["id"])]
+        return self.list_videos(existing[0]["id"])
+
+    def list_subfolder_video_names(self, parent_id: str, subfolder_name: str = "Uploaded") -> List[str]:
+        """List video filenames already moved into `subfolder_name` (for persistent dedup across runs)."""
+        return [f.get("name", "") for f in self.list_subfolder_videos(parent_id, subfolder_name)]
 
     def move_file_to_folder(
         self, file_id: str, source_folder_id: str, dest_folder_id: str
@@ -130,9 +135,15 @@ class DriveClient:
                 _, done = downloader.next_chunk()
         return dest_path
 
-    def delete_file(self, file_id: str) -> None:
-        """Permanently delete a file from Google Drive."""
-        self.service.files().delete(fileId=file_id).execute()
+    def delete_file(self, file_id: str) -> bool:
+        """Permanently delete a file from Google Drive. Returns False if already missing (404)."""
+        try:
+            self.service.files().delete(fileId=file_id).execute()
+            return True
+        except HttpError as exc:
+            if getattr(exc.resp, "status", None) == 404:
+                return False
+            raise
 
     def upsert_file(self, local_path: Path, mime_type: str) -> Dict[str, Any]:
         """Create or update a file by name in Google Drive root and return its metadata."""

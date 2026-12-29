@@ -29,6 +29,8 @@ DRIVE_IG_REELS_FOLDER_ID = "1Z2AJhpg6TxTGnB01sf7H3TwWiF6oeRw6"
 DRIVE_SURAJTHOUGHTS_FOLDER_ID = "1O-T5OpNjtv-T6EetJuUqlPvcbPTZ1RJH"
 SURAJTHOUGHTS_UPLOADED_SUBFOLDER = "Uploaded"
 SURAJTHOUGHTS_DRIVE_STATE_FILE = "state/surajthoughts_drive_state.json"
+SURAJTHOUGHTS_LEDGER_CSV = "state/surajthoughts_publish_duplicate_ledger.csv"
+SURAJTHOUGHTS_DELETE_AFTER_PUBLISH_HOURS = 2.0
 
 # Local brand logo paths (relative to repo root)
 BRAND_LOGO_FILE = "assets/brand_logo.jpg"

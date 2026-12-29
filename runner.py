@@ -17,6 +17,8 @@ JOB_MAP: Dict[str, Callable[..., Dict[str, Any]]] = {
     "drive_yt_fb": jobs.run_drive_to_yt_fb,
     "drive_reaction_yt_fb": jobs.run_drive_reaction_to_yt_fb,
     "surajthoughts_drive_shorts": jobs.run_surajthoughts_drive_shorts,
+    "surajthoughts_cleanup_published": jobs.cleanup_published_surajthoughts_drive_files,
+    "surajthoughts_audit_duplicates": jobs.audit_surajthoughts_drive_inventory,
     "drive_ig_reel": jobs.run_drive_to_ig_reel,
     "ig_ai": jobs.run_ig_ai_posts,
     "fb_7pages_ai": jobs.run_fb_7pages_ai_posts,
@@ -39,13 +41,22 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
         "jobs": {},
     }
 
-    # Dedicated @surajthoughts Drive Shorts (9 AM, 1 PM, 5 PM, 9 PM IST, deduped + moved to Uploaded)
+    # Dedicated @surajthoughts Drive Shorts (9 AM, 1 PM, 5 PM, 9 PM IST, deduped + moved to Uploaded + 2h delete)
     try:
         results["jobs"]["surajthoughts_drive_shorts"] = jobs.run_surajthoughts_drive_shorts(
             hour_override=eff_hour, minute_override=eff_min
         )
     except Exception as exc:  # noqa: BLE001
         results["jobs"]["surajthoughts_drive_shorts"] = {"error": str(exc)}
+
+    # Also enforce >=2h post-publish Drive deletion even outside upload slot hours
+    if results["jobs"].get("surajthoughts_drive_shorts", {}).get("skipped"):
+        try:
+            results["jobs"]["surajthoughts_cleanup_published"] = (
+                jobs.cleanup_published_surajthoughts_drive_files()
+            )
+        except Exception as exc:  # noqa: BLE001
+            results["jobs"]["surajthoughts_cleanup_published"] = {"error": str(exc)}
 
     # :30 slot -> Legacy bulk Drive-to-YouTube jobs remain disabled
     if 20 <= eff_min <= 45:
@@ -116,6 +127,15 @@ def main() -> int:
             force=args.force,
             dry_run=args.dry_run,
             slot_hour=args.slot_hour,
+        )
+    elif args.job == "surajthoughts_cleanup_published":
+        output = jobs.cleanup_published_surajthoughts_drive_files(
+            force=args.force,
+            dry_run=args.dry_run,
+        )
+    elif args.job == "surajthoughts_audit_duplicates":
+        output = jobs.audit_surajthoughts_drive_inventory(
+            dry_run=args.dry_run,
         )
     elif args.job == "reaction":
         if not args.video_url or not args.title:

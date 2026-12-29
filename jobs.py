@@ -1,8 +1,11 @@
 """Job definitions migrated from Zapier scheduled and webhook workflows."""
 
+import csv
 import json
+import math
 import re
 import tempfile
+import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -174,14 +177,17 @@ def run_drive_reaction_to_yt_fb(
 
 
 def normalize_story_key(filename: Optional[str]) -> str:
-    """Normalize a Drive video filename to detect duplicate/repeat story copies reliably."""
+    """Normalize a Drive video filename (NFKD + strip Hindi nukta) to catch repeat story copies."""
     stem = Path(filename or "").stem
-    # Remove hashtags, trailing copy markers like (1)/(2), and emoji/punctuation
-    no_tags = re.sub(r"#[\w\u0900-\u097F]+", " ", stem)
+    decomposed = unicodedata.normalize("NFKD", stem)
+    # Strip combining Hindi nukta (\u093c) & zero-width chars so माफ़==माफ and पहाड़े==पहाड़े
+    no_nukta = "".join(ch for ch in decomposed if ch not in ("\u093c", "\u200c", "\u200d"))
+    canonical = unicodedata.normalize("NFC", no_nukta)
+    no_tags = re.sub(r"#[\w\u0900-\u097F]+", " ", canonical)
     no_copy = re.sub(r"\(\s*\d+\s*\)", " ", no_tags)
     no_part = re.sub(r"\bpart\s*\d+\b", " ", no_copy, flags=re.IGNORECASE)
     cleaned = re.sub(r"[^\w\u0900-\u097F]+", "", no_part.lower())
-    return cleaned[:24] or re.sub(r"[^\w\u0900-\u097F]+", "", stem.lower())[:24]
+    return cleaned[:18] or re.sub(r"[^\w\u0900-\u097F]+", "", canonical.lower())[:18]
 
 
 def build_surajthoughts_short_meta(filename: Optional[str]) -> Tuple[str, str, List[str]]:
@@ -203,25 +209,108 @@ def build_surajthoughts_short_meta(filename: Optional[str]) -> Tuple[str, str, L
     return title[:100], description, tags
 
 
+LEDGER_FIELDNAMES = [
+    "record_type",
+    "slot_key",
+    "channel",
+    "status",
+    "file_id",
+    "file_name",
+    "story_key",
+    "md5_checksum",
+    "title",
+    "youtube_id",
+    "youtube_url",
+    "uploaded_at_ist",
+    "published_at_ist",
+    "delete_after_ist",
+    "deleted_from_drive_at_ist",
+    "duplicate_reason",
+    "duplicate_of_ref",
+    "detected_at_ist",
+]
+
+
+def _parse_utc_iso(value: Optional[str]) -> Optional[datetime]:
+    """Parse an ISO-8601 UTC string into an aware UTC datetime."""
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _utc_to_ist_str(value: Optional[str]) -> str:
+    """Format an ISO timestamp as `YYYY-MM-DD HH:MM:SS IST` when parseable."""
+    dt = _parse_utc_iso(value)
+    return dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST") if dt else ""
+
+
+def _upsert_surajthoughts_ledger_rows(csv_path: Path, updates: List[Dict[str, Any]]) -> None:
+    """Persist publish, duplicate-block, and 2h-cleanup rows to permanent CSV ledger."""
+    if not updates:
+        return
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+    existing: List[Dict[str, str]] = []
+    if csv_path.exists():
+        with open(csv_path, newline="", encoding="utf-8") as fh:
+            existing = list(csv.DictReader(fh))
+
+    index_map = {
+        (row.get("record_type", ""), row.get("file_id", "")): i
+        for i, row in enumerate(existing)
+        if row.get("file_id")
+    }
+    for upd in updates:
+        key = (str(upd.get("record_type", "")), str(upd.get("file_id", "")))
+        clean_row = {k: str(upd.get(k, "") or "") for k in LEDGER_FIELDNAMES}
+        if key in index_map:
+            idx = index_map[key]
+            for k, val in clean_row.items():
+                if val:
+                    existing[idx][k] = val
+        else:
+            index_map[key] = len(existing)
+            existing.append(clean_row)
+
+    with open(csv_path, "w", newline="", encoding="utf-8") as fh:
+        writer = csv.DictWriter(fh, fieldnames=LEDGER_FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(existing)
+
+
 def _load_drive_state(path: Path) -> Dict[str, Any]:
+    default_state = {
+        "completed_slots": [],
+        "uploaded_file_ids": [],
+        "uploaded_story_keys": [],
+        "uploaded_md5s": [],
+        "pending_drive_deletions": [],
+        "duplicate_records": [],
+        "deleted_history": [],
+        "history": [],
+    }
     if not path.exists():
-        return {"completed_slots": [], "uploaded_file_ids": [], "uploaded_story_keys": [], "history": []}
+        return default_state
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        data.setdefault("completed_slots", [])
-        data.setdefault("uploaded_file_ids", [])
-        data.setdefault("uploaded_story_keys", [])
-        data.setdefault("history", [])
+        for key, empty_val in default_state.items():
+            data.setdefault(key, list(empty_val))
         return data
     except Exception:
-        return {"completed_slots": [], "uploaded_file_ids": [], "uploaded_story_keys": [], "history": []}
+        return default_state
 
 
 def _save_drive_state(path: Path, state: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Keep state compact and bounded
+    # Keep permanent dedup keys (`uploaded_file_ids`, `uploaded_story_keys`, `uploaded_md5s`, `duplicate_records`) unbounded
     state["completed_slots"] = state["completed_slots"][-200:]
     state["history"] = state["history"][-250:]
+    state["deleted_history"] = state["deleted_history"][-300:]
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -270,21 +359,56 @@ def select_surajthoughts_drive_candidates(
     files: List[Dict[str, Any]],
     known_story_keys: Set[str],
     uploaded_file_ids: Set[str],
+    known_md5s: Optional[Set[str]] = None,
+    skipped_out: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[List[Dict[str, Any]], int]:
     """Return prioritized vertical Shorts candidates (<=60s first, then <=180s), auto-skipping duplicates."""
-    seen_batch_keys: Set[str] = set()
+    seen_batch_keys: Dict[str, str] = {}
+    seen_batch_md5s: Dict[str, str] = {}
+    md5_blocklist = {m for m in (known_md5s or set()) if m}
     tier1_under_60: List[Dict[str, Any]] = []
     tier2_under_180: List[Dict[str, Any]] = []
     skipped_dups = 0
 
     for item in files:
         fid = str(item.get("id", ""))
-        if not fid or fid in uploaded_file_ids:
+        if not fid:
             continue
         name = str(item.get("name", ""))
         skey = normalize_story_key(name)
-        if skey and (skey in known_story_keys or skey in seen_batch_keys):
+        md5 = str(item.get("md5Checksum", "") or "")
+
+        dup_reason = ""
+        dup_ref = ""
+        if fid in uploaded_file_ids:
+            dup_reason = "already_uploaded_file_id"
+            dup_ref = fid
+        elif md5 and md5 in md5_blocklist:
+            dup_reason = "duplicate_md5_published"
+            dup_ref = md5
+        elif md5 and md5 in seen_batch_md5s:
+            dup_reason = "duplicate_md5_in_drive_folder"
+            dup_ref = seen_batch_md5s[md5]
+        elif skey and skey in known_story_keys:
+            dup_reason = "duplicate_story_key_published"
+            dup_ref = skey
+        elif skey and skey in seen_batch_keys:
+            dup_reason = "duplicate_story_key_in_drive_folder"
+            dup_ref = seen_batch_keys[skey]
+
+        if dup_reason:
             skipped_dups += 1
+            if skipped_out is not None:
+                skipped_out.append(
+                    {
+                        "file_id": fid,
+                        "file_name": name,
+                        "story_key": skey,
+                        "md5_checksum": md5,
+                        "duplicate_reason": dup_reason,
+                        "duplicate_of_ref": dup_ref,
+                    }
+                )
             continue
 
         vm = item.get("videoMediaMetadata") or {}
@@ -304,14 +428,193 @@ def select_surajthoughts_drive_candidates(
         if dur_s > config.SURAJTHOUGHTS_MAX_SHORT_SEC:
             continue
 
-        seen_batch_keys.add(skey)
-        enriched = {**item, "_story_key": skey, "_meta_dur": dur_s}
+        if skey:
+            seen_batch_keys[skey] = fid
+        if md5:
+            seen_batch_md5s[md5] = fid
+        enriched = {**item, "_story_key": skey, "_meta_dur": dur_s, "_md5": md5}
         if 0 < dur_s <= config.SURAJTHOUGHTS_PRIORITY_SHORT_SEC:
             tier1_under_60.append(enriched)
         else:
             tier2_under_180.append(enriched)
 
     return tier1_under_60 + tier2_under_180, skipped_dups
+
+
+def _record_surajthoughts_duplicates(
+    state: Dict[str, Any],
+    csv_path: Path,
+    skipped_items: List[Dict[str, Any]],
+    detected_ist: str,
+) -> int:
+    """Persist blocked duplicate Drive clips into state + permanent CSV ledger."""
+    if not skipped_items:
+        return 0
+    existing_by_id = {
+        str(r.get("file_id", "")): r
+        for r in state.get("duplicate_records", [])
+        if r.get("file_id")
+    }
+    ledger_updates: List[Dict[str, Any]] = []
+    added = 0
+    for item in skipped_items:
+        fid = item["file_id"]
+        if fid not in existing_by_id:
+            added += 1
+        rec = existing_by_id.get(fid, {})
+        rec.update(
+            {
+                "file_id": fid,
+                "file_name": item.get("file_name", ""),
+                "story_key": item.get("story_key", ""),
+                "md5_checksum": item.get("md5_checksum", ""),
+                "duplicate_reason": item.get("duplicate_reason", ""),
+                "duplicate_of_ref": item.get("duplicate_of_ref", ""),
+                "first_detected_ist": rec.get("first_detected_ist") or detected_ist,
+                "last_seen_ist": detected_ist,
+                "status": "BLOCKED_DUPLICATE",
+            }
+        )
+        existing_by_id[fid] = rec
+        ledger_updates.append(
+            {
+                "record_type": "DUPLICATE_SKIPPED",
+                "channel": "@surajthoughts",
+                "status": "BLOCKED_DUPLICATE",
+                "file_id": fid,
+                "file_name": item.get("file_name", ""),
+                "story_key": item.get("story_key", ""),
+                "md5_checksum": item.get("md5_checksum", ""),
+                "duplicate_reason": item.get("duplicate_reason", ""),
+                "duplicate_of_ref": item.get("duplicate_of_ref", ""),
+                "detected_at_ist": detected_ist,
+            }
+        )
+    state["duplicate_records"] = list(existing_by_id.values())
+    _upsert_surajthoughts_ledger_rows(csv_path, ledger_updates)
+    return added
+
+
+def cleanup_published_surajthoughts_drive_files(
+    hour_override: Optional[int] = None,
+    force: bool = False,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Delete Drive source files >=2h AFTER actual YouTube publish time while preserving permanent duplicate records."""
+    del hour_override
+    repo_root = Path(__file__).resolve().parent
+    state_path = repo_root / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    csv_path = repo_root / config.SURAJTHOUGHTS_LEDGER_CSV
+    state = _load_drive_state(state_path)
+    pending = list(state.get("pending_drive_deletions", []))
+    if not pending:
+        return {"deleted": [], "waiting": [], "deleted_count": 0, "waiting_count": 0, "dry_run": dry_run}
+
+    now_utc = datetime.now(timezone.utc)
+    now_utc_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    now_ist_str = now_utc.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+    wait_hours = float(getattr(config, "SURAJTHOUGHTS_DELETE_AFTER_PUBLISH_HOURS", 2.0))
+
+    drive = None if dry_run else DriveClient()
+    still_pending: List[Dict[str, Any]] = []
+    deleted_now: List[Dict[str, Any]] = []
+    waiting_list: List[Dict[str, Any]] = []
+    ledger_updates: List[Dict[str, Any]] = []
+
+    for item in pending:
+        fid = str(item.get("file_id", ""))
+        pub_dt = _parse_utc_iso(item.get("published_at_utc")) or _parse_utc_iso(item.get("uploaded_at_utc")) or now_utc
+        del_after_dt = _parse_utc_iso(item.get("delete_after_utc")) or (pub_dt + timedelta(hours=wait_hours))
+
+        if not force and now_utc < del_after_dt:
+            still_pending.append(item)
+            waiting_list.append(
+                {
+                    "file_id": fid,
+                    "file_name": item.get("file_name", ""),
+                    "youtube_id": item.get("youtube_id", ""),
+                    "delete_after_ist": del_after_dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
+                    "remaining_minutes": round((del_after_dt - now_utc).total_seconds() / 60.0, 1),
+                }
+            )
+            continue
+
+        # Lock permanent duplicate keys BEFORE deleting the Drive source file
+        if fid and fid not in state["uploaded_file_ids"]:
+            state["uploaded_file_ids"].append(fid)
+        skey = str(item.get("story_key", ""))
+        if skey and skey not in state["uploaded_story_keys"]:
+            state["uploaded_story_keys"].append(skey)
+        md5 = str(item.get("md5_checksum", ""))
+        if md5 and md5 not in state["uploaded_md5s"]:
+            state["uploaded_md5s"].append(md5)
+
+        if dry_run:
+            deleted_now.append(
+                {
+                    "file_id": fid,
+                    "file_name": item.get("file_name", ""),
+                    "youtube_id": item.get("youtube_id", ""),
+                    "would_delete_after_ist": del_after_dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
+                }
+            )
+            still_pending.append(item)
+            continue
+
+        removed = drive.delete_file(fid) if drive else False
+        del_status = "DELETED_FROM_DRIVE_AFTER_2H" if removed else "ALREADY_MISSING_IN_DRIVE"
+        done_entry = {
+            **item,
+            "deleted_from_drive_at_utc": now_utc_iso,
+            "deleted_from_drive_at_ist": now_ist_str,
+            "delete_status": del_status,
+        }
+        state["deleted_history"].append(done_entry)
+        for hist in state.get("history", []):
+            if hist.get("file_id") == fid:
+                hist["deleted_from_drive_at_utc"] = now_utc_iso
+                hist["delete_status"] = del_status
+
+        ledger_updates.append(
+            {
+                "record_type": "PUBLISHED",
+                "slot_key": item.get("slot_key", ""),
+                "channel": "@surajthoughts",
+                "status": del_status,
+                "file_id": fid,
+                "file_name": item.get("file_name", ""),
+                "story_key": skey,
+                "md5_checksum": md5,
+                "youtube_id": item.get("youtube_id", ""),
+                "youtube_url": f"https://youtu.be/{item.get('youtube_id', '')}" if item.get("youtube_id") else "",
+                "published_at_ist": _utc_to_ist_str(pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")),
+                "delete_after_ist": del_after_dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
+                "deleted_from_drive_at_ist": now_ist_str,
+            }
+        )
+        deleted_now.append(
+            {
+                "file_id": fid,
+                "file_name": item.get("file_name", ""),
+                "youtube_id": item.get("youtube_id", ""),
+                "delete_status": del_status,
+                "deleted_from_drive_at_ist": now_ist_str,
+            }
+        )
+
+    if not dry_run:
+        state["pending_drive_deletions"] = still_pending
+        _save_drive_state(state_path, state)
+        _upsert_surajthoughts_ledger_rows(csv_path, ledger_updates)
+
+    return {
+        "dry_run": dry_run,
+        "deleted": deleted_now,
+        "waiting": waiting_list,
+        "deleted_count": len(deleted_now),
+        "waiting_count": len(waiting_list),
+        "ledger_csv": str(csv_path),
+    }
 
 
 def run_surajthoughts_drive_shorts(
@@ -321,7 +624,13 @@ def run_surajthoughts_drive_shorts(
     dry_run: bool = False,
     slot_hour: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Download 1 unique Short from Surajthoughts Drive, add top-right logo + subscribe outro, auto-schedule Public, move to Uploaded."""
+    """Download 1 unique Short from Surajthoughts Drive, add top-right logo + subscribe outro, auto-schedule Public, move to Uploaded, and queue 2h post-publish Drive delete."""
+    cleanup_summary: Dict[str, Any] = {}
+    try:
+        cleanup_summary = cleanup_published_surajthoughts_drive_files(dry_run=dry_run)
+    except Exception as exc:  # noqa: BLE001
+        cleanup_summary = {"error": str(exc)}
+
     now_ist = datetime.now(IST)
     if hour_override is not None or minute_override is not None:
         now_ist = now_ist.replace(
@@ -331,7 +640,9 @@ def run_surajthoughts_drive_shorts(
             microsecond=0,
         )
 
-    state_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    repo_root = Path(__file__).resolve().parent
+    state_path = repo_root / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    csv_path = repo_root / config.SURAJTHOUGHTS_LEDGER_CSV
     state = _load_drive_state(state_path)
     slot_info = resolve_surajthoughts_due_slot(
         now_ist=now_ist,
@@ -344,13 +655,14 @@ def run_surajthoughts_drive_shorts(
             "skipped": True,
             "reason": "outside-slot-window-or-slot-already-done",
             "ist_now": now_ist.isoformat(timespec="minutes"),
+            "cleanup_2h": cleanup_summary,
         }
 
-    logo_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_LOGO_FILE
+    logo_path = repo_root / config.SURAJTHOUGHTS_LOGO_FILE
     if not logo_path.exists():
         raise FileNotFoundError(f"HARD STOP: Surajthoughts brand logo missing at {logo_path}")
-    outro_voice_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_OUTRO_VOICE_FILE
-    sub_pill_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_SUBSCRIBE_PILL_FILE
+    outro_voice_path = repo_root / config.SURAJTHOUGHTS_OUTRO_VOICE_FILE
+    sub_pill_path = repo_root / config.SURAJTHOUGHTS_SUBSCRIBE_PILL_FILE
     outro_dur = (
         float(probe_media_info(outro_voice_path).get("duration_sec", 0.0))
         if outro_voice_path.exists()
@@ -359,29 +671,43 @@ def run_surajthoughts_drive_shorts(
 
     drive = DriveClient()
     files = drive.list_videos(config.DRIVE_SURAJTHOUGHTS_FOLDER_ID)
-    uploaded_sub_names = drive.list_subfolder_video_names(
+    uploaded_sub_videos = drive.list_subfolder_videos(
         config.DRIVE_SURAJTHOUGHTS_FOLDER_ID, config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER
     )
     known_keys: Set[str] = set(state.get("uploaded_story_keys", [])) | {
-        normalize_story_key(n) for n in uploaded_sub_names if n
+        normalize_story_key(v.get("name")) for v in uploaded_sub_videos if v.get("name")
     }
+    known_md5s: Set[str] = set(state.get("uploaded_md5s", [])) | {
+        str(v.get("md5Checksum")) for v in uploaded_sub_videos if v.get("md5Checksum")
+    }
+    skipped_details: List[Dict[str, Any]] = []
     candidates, skipped_dups = select_surajthoughts_drive_candidates(
         files=files,
         known_story_keys=known_keys,
         uploaded_file_ids=set(state.get("uploaded_file_ids", [])),
+        known_md5s=known_md5s,
+        skipped_out=skipped_details,
     )
+    detected_ist = now_ist.strftime("%Y-%m-%d %H:%M:%S IST")
+    if not dry_run and skipped_details:
+        _record_surajthoughts_duplicates(state, csv_path, skipped_details, detected_ist)
+
     if not candidates:
+        if not dry_run:
+            _save_drive_state(state_path, state)
         return {
             "skipped": True,
             "reason": "no-eligible-unique-short-in-drive-folder",
             "total_in_folder": len(files),
             "duplicates_skipped": skipped_dups,
+            "cleanup_2h": cleanup_summary,
         }
 
     chosen = None
     media_info: Dict[str, Any] = {}
     yt_res: Dict[str, Any] = {}
     moved_folder_id = ""
+    chosen_title = ""
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_dir = Path(tmpdir)
@@ -395,25 +721,27 @@ def run_surajthoughts_drive_shorts(
                 continue
             chosen = cand
             media_info = info
+            chosen_title, description, tags = build_surajthoughts_short_meta(cand.get("name"))
             if dry_run:
-                title, desc, tags = build_surajthoughts_short_meta(cand.get("name"))
                 return {
                     "dry_run": True,
                     "slot": slot_info,
                     "selected_file_id": cand["id"],
                     "selected_name": cand.get("name"),
                     "story_key": cand["_story_key"],
+                    "md5_checksum": cand.get("md5Checksum", ""),
                     "media_info": media_info,
                     "outro_duration_sec": outro_dur,
                     "estimated_final_duration_sec": round(info["duration_sec"] + outro_dur, 2),
                     "logo_position": config.SURAJTHOUGHTS_LOGO_POSITION,
-                    "title": title,
-                    "description": desc,
+                    "title": chosen_title,
+                    "description": description,
                     "tags": tags,
                     "logo_path": str(logo_path),
                     "outro_voice_path": str(outro_voice_path) if outro_voice_path.exists() else "",
                     "candidates_remaining": len(candidates),
                     "duplicates_skipped": skipped_dups,
+                    "cleanup_2h": cleanup_summary,
                 }
 
             branded_path = tmp_dir / f"{cand['id']}_surajthoughts_1080x1920.mp4"
@@ -430,14 +758,13 @@ def run_surajthoughts_drive_shorts(
                 opacity=0.94,
             )
 
-            title, description, tags = build_surajthoughts_short_meta(cand.get("name"))
             yt = YouTubeClient(
                 token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
                 token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
             )
             yt_res = yt.upload_video(
                 file_path=branded_path,
-                title=title,
+                title=chosen_title,
                 description=description,
                 tags=tags,
                 privacy_status="public",
@@ -457,7 +784,21 @@ def run_surajthoughts_drive_shorts(
             break
 
     if not chosen:
-        return {"skipped": True, "reason": "all-probed-candidates-outside-shorts-bounds"}
+        return {
+            "skipped": True,
+            "reason": "all-probed-candidates-outside-shorts-bounds",
+            "cleanup_2h": cleanup_summary,
+        }
+
+    uploaded_utc = datetime.now(timezone.utc)
+    uploaded_utc_iso = uploaded_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    published_utc_iso = slot_info["publish_at_utc"] or uploaded_utc_iso
+    pub_dt = _parse_utc_iso(published_utc_iso) or uploaded_utc
+    wait_hours = float(getattr(config, "SURAJTHOUGHTS_DELETE_AFTER_PUBLISH_HOURS", 2.0))
+    delete_after_utc_iso = (pub_dt + timedelta(hours=wait_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    yt_id = str(yt_res.get("id", "") or "")
+    yt_url = f"https://youtu.be/{yt_id}" if yt_id else ""
+    md5 = str(chosen.get("md5Checksum", "") or "")
 
     if slot_info["slot_key"] not in state["completed_slots"]:
         state["completed_slots"].append(slot_info["slot_key"])
@@ -465,20 +806,63 @@ def run_surajthoughts_drive_shorts(
         state["uploaded_file_ids"].append(chosen["id"])
     if chosen["_story_key"] not in state["uploaded_story_keys"]:
         state["uploaded_story_keys"].append(chosen["_story_key"])
+    if md5 and md5 not in state["uploaded_md5s"]:
+        state["uploaded_md5s"].append(md5)
+
+    pending_entry = {
+        "file_id": chosen["id"],
+        "file_name": chosen.get("name", ""),
+        "story_key": chosen["_story_key"],
+        "md5_checksum": md5,
+        "youtube_id": yt_id,
+        "youtube_url": yt_url,
+        "slot_key": slot_info["slot_key"],
+        "uploaded_at_utc": uploaded_utc_iso,
+        "published_at_utc": published_utc_iso,
+        "delete_after_utc": delete_after_utc_iso,
+        "uploaded_subfolder_id": moved_folder_id,
+    }
+    state["pending_drive_deletions"].append(pending_entry)
     state["history"].append(
         {
             "uploaded_at_ist": now_ist.isoformat(timespec="seconds"),
             "slot_key": slot_info["slot_key"],
             "publish_at_utc": slot_info["publish_at_utc"] or "immediate_public",
+            "published_at_utc": published_utc_iso,
+            "delete_after_utc": delete_after_utc_iso,
             "file_id": chosen["id"],
             "file_name": chosen.get("name", ""),
             "story_key": chosen["_story_key"],
+            "md5_checksum": md5,
             "duration_sec": media_info.get("duration_sec", 0.0),
-            "youtube_id": yt_res.get("id", ""),
+            "youtube_id": yt_id,
             "moved_to_uploaded_folder": moved_folder_id,
+            "delete_status": "PENDING_DELETE_2H",
         }
     )
     _save_drive_state(state_path, state)
+    _upsert_surajthoughts_ledger_rows(
+        csv_path,
+        [
+            {
+                "record_type": "PUBLISHED",
+                "slot_key": slot_info["slot_key"],
+                "channel": "@surajthoughts",
+                "status": "PENDING_DELETE_2H",
+                "file_id": chosen["id"],
+                "file_name": chosen.get("name", ""),
+                "story_key": chosen["_story_key"],
+                "md5_checksum": md5,
+                "title": chosen_title,
+                "youtube_id": yt_id,
+                "youtube_url": yt_url,
+                "uploaded_at_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
+                "published_at_ist": _utc_to_ist_str(published_utc_iso),
+                "delete_after_ist": _utc_to_ist_str(delete_after_utc_iso),
+                "detected_at_ist": detected_ist,
+            }
+        ],
+    )
 
     return {
         "posted": True,
@@ -491,8 +875,97 @@ def run_surajthoughts_drive_shorts(
         "outro_voice_added": outro_voice_path.exists(),
         "moved_to_subfolder": config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER,
         "uploaded_subfolder_id": moved_folder_id,
-        "youtube_id": yt_res.get("id", ""),
+        "youtube_id": yt_id,
+        "youtube_url": yt_url,
+        "delete_after_ist": _utc_to_ist_str(delete_after_utc_iso),
         "duplicates_skipped": skipped_dups,
+        "cleanup_2h": cleanup_summary,
+    }
+
+
+def audit_surajthoughts_drive_inventory(
+    hour_override: Optional[int] = None,
+    force: bool = False,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Audit Drive folder inventory, persist duplicate block ledger, and write state/surajthoughts_drive_inventory.json."""
+    del hour_override, force
+    repo_root = Path(__file__).resolve().parent
+    state_path = repo_root / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    csv_path = repo_root / config.SURAJTHOUGHTS_LEDGER_CSV
+    inv_path = repo_root / "state" / "surajthoughts_drive_inventory.json"
+    outro_voice_path = repo_root / config.SURAJTHOUGHTS_OUTRO_VOICE_FILE
+    outro_dur = (
+        float(probe_media_info(outro_voice_path).get("duration_sec", 0.0))
+        if outro_voice_path.exists()
+        else 3.43
+    )
+
+    state = _load_drive_state(state_path)
+    drive = DriveClient()
+    files = drive.list_videos(config.DRIVE_SURAJTHOUGHTS_FOLDER_ID)
+    uploaded_sub_videos = drive.list_subfolder_videos(
+        config.DRIVE_SURAJTHOUGHTS_FOLDER_ID, config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER
+    )
+    known_keys: Set[str] = set(state.get("uploaded_story_keys", [])) | {
+        normalize_story_key(v.get("name")) for v in uploaded_sub_videos if v.get("name")
+    }
+    known_md5s: Set[str] = set(state.get("uploaded_md5s", [])) | {
+        str(v.get("md5Checksum")) for v in uploaded_sub_videos if v.get("md5Checksum")
+    }
+    skipped_details: List[Dict[str, Any]] = []
+    candidates, skipped_dups = select_surajthoughts_drive_candidates(
+        files=files,
+        known_story_keys=known_keys,
+        uploaded_file_ids=set(state.get("uploaded_file_ids", [])),
+        known_md5s=known_md5s,
+        skipped_out=skipped_details,
+    )
+
+    detected_ist = datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+    new_dups = 0
+    if not dry_run:
+        new_dups = _record_surajthoughts_duplicates(state, csv_path, skipped_details, detected_ist)
+        _save_drive_state(state_path, state)
+
+    eligible_summary = [
+        {
+            "id": c.get("id", ""),
+            "name": c.get("name", ""),
+            "story_key": c.get("_story_key", ""),
+            "md5Checksum": c.get("_md5", ""),
+            "duration_sec": round(float(c.get("_meta_dur") or 0.0), 2),
+            "createdTime": c.get("createdTime", ""),
+            "width": int((c.get("videoMediaMetadata") or {}).get("width") or 0),
+            "height": int((c.get("videoMediaMetadata") or {}).get("height") or 0),
+        }
+        for c in candidates
+    ]
+    payload = {
+        "audited_at_ist": detected_ist,
+        "folder_id": config.DRIVE_SURAJTHOUGHTS_FOLDER_ID,
+        "total_raw_in_folder": len(files),
+        "uploaded_subfolder_count": len(uploaded_sub_videos),
+        "eligible_count": len(eligible_summary),
+        "duplicates_skipped_count": skipped_dups,
+        "new_duplicates_logged": new_dups,
+        "outro_duration_sec": round(outro_dur, 2),
+        "eligible_candidates": eligible_summary,
+        "duplicates_skipped_details": skipped_details,
+    }
+    if not dry_run:
+        inv_path.parent.mkdir(parents=True, exist_ok=True)
+        inv_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    return {
+        "audited_at_ist": detected_ist,
+        "total_raw_in_folder": len(files),
+        "uploaded_subfolder_count": len(uploaded_sub_videos),
+        "eligible_count": len(eligible_summary),
+        "duplicates_skipped_count": skipped_dups,
+        "new_duplicates_logged": new_dups,
+        "inventory_json": str(inv_path),
+        "ledger_csv": str(csv_path),
     }
 
 

@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Optional specific job (surajthoughts_drive_shorts, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction, daily_report)"
+        description: "Optional specific job (surajthoughts_drive_shorts, surajthoughts_cleanup_published, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction, daily_report)"
         required: false
         default: ""
       force:
