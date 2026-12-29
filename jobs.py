@@ -6,7 +6,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
@@ -16,8 +16,10 @@ from clients.drive_client import DriveClient, pick_video_under_limit
 from clients.meta_client import MetaClient
 from clients.video_processor import (
     add_logo_watermark,
+    add_top_left_brand_logo,
     build_character_audio_video,
     build_hindi_branded_video,
+    probe_media_info,
     synthesize_tts,
 )
 from clients.youtube_client import YouTubeClient
@@ -151,31 +153,333 @@ def _run_drive_folder_to_yt_fb(
 def run_drive_to_yt_fb(
     hour_override: Optional[int] = None, force: bool = False
 ) -> Dict[str, Any]:
-    """Post 1 video from Mind Hacks Drive to @surajsumansuraj-f5b & FB surajsumansuraj."""
-    return _run_drive_folder_to_yt_fb(
-        folder_id=config.DRIVE_YT_FB_FOLDER_ID,
-        yt_token_file_env="YT_SURAJSUMANSURAJ_TOKEN_FILE",
-        yt_token_json_env="YT_SURAJSUMANSURAJ_TOKEN_JSON",
-        fb_page_id=config.FB_PAGE_SURAJSUMANSURAJ,
-        hour_override=hour_override,
-        force=force,
-        allowed_hours=config.DRIVE_YT_FB_HOURS,
-    )
+    """Disabled: surajsumansuraj permanently excluded from automation per user request."""
+    del hour_override, force
+    return {
+        "skipped": True,
+        "reason": "surajsumansuraj permanently excluded from automation per user request.",
+    }
 
 
 def run_drive_reaction_to_yt_fb(
     hour_override: Optional[int] = None, force: bool = False
 ) -> Dict[str, Any]:
-    """Post 1 video from REACTION Drive to @surajthoughts & FB SurajSuman."""
-    return _run_drive_folder_to_yt_fb(
-        folder_id=config.DRIVE_REACTION_FOLDER_ID,
-        yt_token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
-        yt_token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
-        fb_page_id=config.FB_PAGE_SURAJSUMAN_REACTION,
-        hour_override=hour_override,
+    """Deprecated legacy job disabled to prevent wrong-logo or duplicate uploads onto @surajthoughts."""
+    del hour_override, force
+    return {
+        "skipped": True,
+        "reason": "Replaced by run_surajthoughts_drive_shorts using Surajthoughts folder and top-left branding.",
+    }
+
+
+def normalize_story_key(filename: Optional[str]) -> str:
+    """Normalize a Drive video filename to detect duplicate/repeat story copies reliably."""
+    stem = Path(filename or "").stem
+    # Remove hashtags, trailing copy markers like (1)/(2), and emoji/punctuation
+    no_tags = re.sub(r"#[\w\u0900-\u097F]+", " ", stem)
+    no_copy = re.sub(r"\(\s*\d+\s*\)", " ", no_tags)
+    no_part = re.sub(r"\bpart\s*\d+\b", " ", no_copy, flags=re.IGNORECASE)
+    cleaned = re.sub(r"[^\w\u0900-\u097F]+", "", no_part.lower())
+    return cleaned[:24] or re.sub(r"[^\w\u0900-\u097F]+", "", stem.lower())[:24]
+
+
+def build_surajthoughts_short_meta(filename: Optional[str]) -> Tuple[str, str, List[str]]:
+    """Create clean Hindi Shorts title, description, and tags strictly for @surajthoughts."""
+    raw = Path(filename or "प्रेरणादायक विचार").stem.strip()
+    no_copy = re.sub(r"\s*\(\s*\d+\s*\)\s*$", "", raw)
+    # Strip trailing hashtag cluster for a clean headline while ensuring #Shorts
+    head = re.sub(r"(#[\w\u0900-\u097F]+\s*)+$", "", no_copy).strip(" .,|-–—")
+    head = re.sub(r"\s+", " ", head).strip() or "प्रेरणादायक हिंदी विचार"
+    if len(head) > 88:
+        head = head[:85].rstrip(" ,.;-") + "..."
+    title = f"{head} #Shorts" if "#short" not in head.lower() else head
+    description = (
+        f"{head}\n\n"
+        "ऐसे ही शांत और प्रेरक हिंदी विचारों के लिए @surajthoughts को Subscribe करें।\n\n"
+        "#Shorts #Surajthoughts #HindiThoughts #Motivation #LifeLessons"
+    )
+    tags = ["surajthoughts", "hindi motivation", "hindi story", "life lessons", "shorts"]
+    return title[:100], description, tags
+
+
+def _load_drive_state(path: Path) -> Dict[str, Any]:
+    if not path.exists():
+        return {"completed_slots": [], "uploaded_file_ids": [], "uploaded_story_keys": [], "history": []}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data.setdefault("completed_slots", [])
+        data.setdefault("uploaded_file_ids", [])
+        data.setdefault("uploaded_story_keys", [])
+        data.setdefault("history", [])
+        return data
+    except Exception:
+        return {"completed_slots": [], "uploaded_file_ids": [], "uploaded_story_keys": [], "history": []}
+
+
+def _save_drive_state(path: Path, state: Dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Keep state compact and bounded
+    state["completed_slots"] = state["completed_slots"][-200:]
+    state["history"] = state["history"][-250:]
+    path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def resolve_surajthoughts_due_slot(
+    now_ist: datetime,
+    completed_slots: Set[str],
+    slot_hour: Optional[int] = None,
+    force: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """Determine which daily IST slot (9, 13, 17, 21) should be uploaded/scheduled now."""
+    allowed_hours = config.SURAJTHOUGHTS_SHORTS_HOURS_IST
+    date_str = now_ist.strftime("%Y-%m-%d")
+
+    if force:
+        h = int(slot_hour) if slot_hour in allowed_hours else min(
+            allowed_hours, key=lambda x: (x - now_ist.hour) % 24
+        )
+        target_dt = datetime(now_ist.year, now_ist.month, now_ist.day, h, 0, 0, tzinfo=IST)
+        if target_dt < now_ist - timedelta(hours=1):
+            target_dt += timedelta(days=1)
+        s_date = target_dt.strftime("%Y-%m-%d")
+        s_key = f"{s_date}_{h:02d}"
+        pub_utc = (
+            target_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if target_dt >= now_ist + timedelta(minutes=2)
+            else None
+        )
+        return {"slot_hour": h, "slot_key": s_key, "target_ist": target_dt.isoformat(), "publish_at_utc": pub_utc}
+
+    for h in allowed_hours:
+        s_key = f"{date_str}_{h:02d}"
+        if s_key in completed_slots:
+            continue
+        target_dt = datetime(now_ist.year, now_ist.month, now_ist.day, h, 0, 0, tzinfo=IST)
+        if target_dt - timedelta(minutes=40) <= now_ist <= target_dt + timedelta(minutes=55):
+            pub_utc = (
+                target_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if target_dt >= now_ist + timedelta(minutes=2)
+                else None
+            )
+            return {"slot_hour": h, "slot_key": s_key, "target_ist": target_dt.isoformat(), "publish_at_utc": pub_utc}
+    return None
+
+
+def select_surajthoughts_drive_candidates(
+    files: List[Dict[str, Any]],
+    known_story_keys: Set[str],
+    uploaded_file_ids: Set[str],
+) -> Tuple[List[Dict[str, Any]], int]:
+    """Return prioritized vertical Shorts candidates (<=60s first, then <=180s), auto-skipping duplicates."""
+    seen_batch_keys: Set[str] = set()
+    tier1_under_60: List[Dict[str, Any]] = []
+    tier2_under_180: List[Dict[str, Any]] = []
+    skipped_dups = 0
+
+    for item in files:
+        fid = str(item.get("id", ""))
+        if not fid or fid in uploaded_file_ids:
+            continue
+        name = str(item.get("name", ""))
+        skey = normalize_story_key(name)
+        if skey and (skey in known_story_keys or skey in seen_batch_keys):
+            skipped_dups += 1
+            continue
+
+        vm = item.get("videoMediaMetadata") or {}
+        try:
+            w = int(vm.get("width") or 0)
+            h = int(vm.get("height") or 0)
+        except (TypeError, ValueError):
+            w, h = 0, 0
+        if w > 0 and h > 0 and w > h:
+            # Skip horizontal clips from Shorts queue
+            continue
+
+        try:
+            dur_s = float(vm.get("durationMillis") or 0.0) / 1000.0
+        except (TypeError, ValueError):
+            dur_s = 0.0
+        if dur_s > config.SURAJTHOUGHTS_MAX_SHORT_SEC:
+            continue
+
+        seen_batch_keys.add(skey)
+        enriched = {**item, "_story_key": skey, "_meta_dur": dur_s}
+        if 0 < dur_s <= config.SURAJTHOUGHTS_PRIORITY_SHORT_SEC:
+            tier1_under_60.append(enriched)
+        else:
+            tier2_under_180.append(enriched)
+
+    return tier1_under_60 + tier2_under_180, skipped_dups
+
+
+def run_surajthoughts_drive_shorts(
+    hour_override: Optional[int] = None,
+    minute_override: Optional[int] = None,
+    force: bool = False,
+    dry_run: bool = False,
+    slot_hour: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Download 1 unique Short from Surajthoughts Drive, add top-left logo, auto-schedule Public, move to Uploaded."""
+    now_ist = datetime.now(IST)
+    if hour_override is not None or minute_override is not None:
+        now_ist = now_ist.replace(
+            hour=now_ist.hour if hour_override is None else int(hour_override),
+            minute=now_ist.minute if minute_override is None else int(minute_override),
+            second=0,
+            microsecond=0,
+        )
+
+    state_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    state = _load_drive_state(state_path)
+    slot_info = resolve_surajthoughts_due_slot(
+        now_ist=now_ist,
+        completed_slots=set(state.get("completed_slots", [])),
+        slot_hour=slot_hour,
         force=force,
         allowed_hours=config.DRIVE_REACTION_YT_FB_HOURS,
     )
+    if not slot_info:
+        return {
+            "skipped": True,
+            "reason": "outside-slot-window-or-slot-already-done",
+            "ist_now": now_ist.isoformat(timespec="minutes"),
+        }
+
+    logo_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_LOGO_FILE
+    if not logo_path.exists():
+        raise FileNotFoundError(f"HARD STOP: Surajthoughts top-left logo missing at {logo_path}")
+
+    drive = DriveClient()
+    files = drive.list_videos(config.DRIVE_SURAJTHOUGHTS_FOLDER_ID)
+    uploaded_sub_names = drive.list_subfolder_video_names(
+        config.DRIVE_SURAJTHOUGHTS_FOLDER_ID, config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER
+    )
+    known_keys: Set[str] = set(state.get("uploaded_story_keys", [])) | {
+        normalize_story_key(n) for n in uploaded_sub_names if n
+    }
+    candidates, skipped_dups = select_surajthoughts_drive_candidates(
+        files=files,
+        known_story_keys=known_keys,
+        uploaded_file_ids=set(state.get("uploaded_file_ids", [])),
+    )
+    if not candidates:
+        return {
+            "skipped": True,
+            "reason": "no-eligible-unique-short-in-drive-folder",
+            "total_in_folder": len(files),
+            "duplicates_skipped": skipped_dups,
+        }
+
+    chosen = None
+    media_info: Dict[str, Any] = {}
+    yt_res: Dict[str, Any] = {}
+    moved_folder_id = ""
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_dir = Path(tmpdir)
+        for cand in candidates[:8]:
+            raw_path = tmp_dir / f"{cand['id']}_raw.mp4"
+            drive.download_file(cand["id"], raw_path)
+            info = probe_media_info(raw_path)
+            if info["width"] > info["height"]:
+                continue
+            if info["duration_sec"] > config.SURAJTHOUGHTS_MAX_SHORT_SEC + 0.5:
+                continue
+            chosen = cand
+            media_info = info
+            if dry_run:
+                title, desc, tags = build_surajthoughts_short_meta(cand.get("name"))
+                return {
+                    "dry_run": True,
+                    "slot": slot_info,
+                    "selected_file_id": cand["id"],
+                    "selected_name": cand.get("name"),
+                    "story_key": cand["_story_key"],
+                    "media_info": media_info,
+                    "title": title,
+                    "description": desc,
+                    "tags": tags,
+                    "logo_path": str(logo_path),
+                    "candidates_remaining": len(candidates),
+                    "duplicates_skipped": skipped_dups,
+                }
+
+            branded_path = tmp_dir / f"{cand['id']}_surajthoughts_1080x1920.mp4"
+            add_top_left_brand_logo(
+                input_video=raw_path,
+                output_video=branded_path,
+                logo_path=logo_path,
+                target_width=1080,
+                target_height=1920,
+                margin_px=24,
+                logo_width_pct=36,
+                opacity=0.94,
+            )
+
+            title, description, tags = build_surajthoughts_short_meta(cand.get("name"))
+            yt = YouTubeClient(
+                token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
+                token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
+            )
+            yt_res = yt.upload_video(
+                file_path=branded_path,
+                title=title,
+                description=description,
+                tags=tags,
+                privacy_status="public",
+                default_language="hi",
+                category_id="27",
+                publish_at_utc=slot_info["publish_at_utc"],
+            )
+            moved_folder_id = drive.ensure_subfolder(
+                config.DRIVE_SURAJTHOUGHTS_FOLDER_ID,
+                config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER,
+            )
+            drive.move_file_to_folder(
+                cand["id"],
+                config.DRIVE_SURAJTHOUGHTS_FOLDER_ID,
+                moved_folder_id,
+            )
+            break
+
+    if not chosen:
+        return {"skipped": True, "reason": "all-probed-candidates-outside-shorts-bounds"}
+
+    if slot_info["slot_key"] not in state["completed_slots"]:
+        state["completed_slots"].append(slot_info["slot_key"])
+    if chosen["id"] not in state["uploaded_file_ids"]:
+        state["uploaded_file_ids"].append(chosen["id"])
+    if chosen["_story_key"] not in state["uploaded_story_keys"]:
+        state["uploaded_story_keys"].append(chosen["_story_key"])
+    state["history"].append(
+        {
+            "uploaded_at_ist": now_ist.isoformat(timespec="seconds"),
+            "slot_key": slot_info["slot_key"],
+            "publish_at_utc": slot_info["publish_at_utc"] or "immediate_public",
+            "file_id": chosen["id"],
+            "file_name": chosen.get("name", ""),
+            "story_key": chosen["_story_key"],
+            "duration_sec": media_info.get("duration_sec", 0.0),
+            "youtube_id": yt_res.get("id", ""),
+            "moved_to_uploaded_folder": moved_folder_id,
+        }
+    )
+    _save_drive_state(state_path, state)
+
+    return {
+        "posted": True,
+        "channel": "@surajthoughts",
+        "slot": slot_info,
+        "file_id": chosen["id"],
+        "file_name": chosen.get("name", ""),
+        "duration_sec": media_info.get("duration_sec", 0.0),
+        "logo_applied": "top-left",
+        "moved_to_subfolder": config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER,
+        "uploaded_subfolder_id": moved_folder_id,
+        "youtube_id": yt_res.get("id", ""),
+        "duplicates_skipped": skipped_dups,
+    }
 
 
 def run_drive_to_ig_reel(

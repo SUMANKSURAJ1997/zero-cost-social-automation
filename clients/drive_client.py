@@ -22,24 +22,93 @@ class DriveClient:
         self.service = build("drive", "v3", credentials=creds)
 
     def list_videos(
-        self, folder_id: str, page_size: int = 20
+        self, folder_id: str, page_size: int = 100
     ) -> List[Dict[str, Any]]:
-        """List non-trashed video files in a Drive folder, oldest first."""
+        """List all non-trashed video files in a Drive folder (flat), oldest first."""
         query = (
             f"'{folder_id}' in parents and trashed = false "
             "and mimeType contains 'video/'"
         )
-        response = (
+        files: List[Dict[str, Any]] = []
+        page_token: Optional[str] = None
+        while True:
+            response = (
+                self.service.files()
+                .list(
+                    q=query,
+                    fields="nextPageToken, files(id, name, mimeType, size, createdTime, videoMediaMetadata)",
+                    orderBy="createdTime asc",
+                    pageSize=page_size,
+                    pageToken=page_token,
+                )
+                .execute()
+            )
+            files.extend(response.get("files", []))
+            page_token = response.get("nextPageToken")
+            if not page_token:
+                break
+        return files
+
+    def ensure_subfolder(self, parent_id: str, folder_name: str = "Uploaded") -> str:
+        """Find or create a child folder inside `parent_id` and return its folder ID."""
+        safe_name = folder_name.replace("'", "\\'")
+        query = (
+            f"'{parent_id}' in parents and name = '{safe_name}' "
+            "and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+        )
+        existing = (
             self.service.files()
-            .list(
-                q=query,
-                fields="files(id, name, mimeType, size)",
-                orderBy="createdTime asc",
-                pageSize=page_size,
+            .list(q=query, fields="files(id, name)", pageSize=1)
+            .execute()
+            .get("files", [])
+        )
+        if existing:
+            return existing[0]["id"]
+        created = (
+            self.service.files()
+            .create(
+                body={
+                    "name": folder_name,
+                    "mimeType": "application/vnd.google-apps.folder",
+                    "parents": [parent_id],
+                },
+                fields="id",
             )
             .execute()
         )
-        return response.get("files", [])
+        return created["id"]
+
+    def list_subfolder_video_names(self, parent_id: str, subfolder_name: str = "Uploaded") -> List[str]:
+        """List video filenames already moved into `subfolder_name` (for persistent dedup across runs)."""
+        safe_name = subfolder_name.replace("'", "\\'")
+        query = (
+            f"'{parent_id}' in parents and name = '{safe_name}' "
+            "and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+        )
+        existing = (
+            self.service.files()
+            .list(q=query, fields="files(id)", pageSize=1)
+            .execute()
+            .get("files", [])
+        )
+        if not existing:
+            return []
+        return [f.get("name", "") for f in self.list_videos(existing[0]["id"])]
+
+    def move_file_to_folder(
+        self, file_id: str, source_folder_id: str, dest_folder_id: str
+    ) -> Dict[str, Any]:
+        """Move a Drive file from `source_folder_id` into `dest_folder_id` without deleting it."""
+        return (
+            self.service.files()
+            .update(
+                fileId=file_id,
+                addParents=dest_folder_id,
+                removeParents=source_folder_id,
+                fields="id, name, parents",
+            )
+            .execute()
+        )
 
     def share_public_read(self, file_id: str) -> str:
         """Grant public anyone-with-link read access and return direct download URL."""

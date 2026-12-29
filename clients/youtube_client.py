@@ -28,24 +28,34 @@ class YouTubeClient:
         tags: Optional[List[str]] = None,
         privacy_status: str = "public",
         default_language: str = "en",
+        category_id: str = "27",
+        publish_at_utc: Optional[str] = None,
+        contains_synthetic_media: bool = False,
         notify_subscribers: bool = True,
     ) -> Dict[str, Any]:
-        """Upload a local video file to YouTube using resumable upload."""
+        """Upload a local video file to YouTube using resumable upload (supports exact publishAt)."""
         snippet: Dict[str, Any] = {
             "title": title[:100],
-            "description": description,
+            "description": description[:5000],
             "defaultLanguage": default_language,
+            "defaultAudioLanguage": default_language,
+            "categoryId": str(category_id),
         }
         if tags:
-            snippet["tags"] = tags
+            snippet["tags"] = tags[:15]
 
-        body = {
-            "snippet": snippet,
-            "status": {
-                "privacyStatus": privacy_status,
-                "selfDeclaredMadeForKids": False,
-            },
+        # YouTube Data API requires privacyStatus='private' when setting scheduled publishAt
+        effective_privacy = "private" if publish_at_utc else privacy_status
+        status: Dict[str, Any] = {
+            "privacyStatus": effective_privacy,
+            "selfDeclaredMadeForKids": False,
         }
+        if publish_at_utc:
+            status["publishAt"] = publish_at_utc
+        if contains_synthetic_media:
+            status["containsSyntheticMedia"] = True
+
+        body = {"snippet": snippet, "status": status}
         media = MediaFileUpload(
             str(file_path), chunksize=8 * 1024 * 1024, resumable=True
         )

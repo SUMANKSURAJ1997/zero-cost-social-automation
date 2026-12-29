@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       job:
-        description: "Optional specific job (drive_yt_fb, drive_reaction_yt_fb, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction, daily_report)"
+        description: "Optional specific job (surajthoughts_drive_shorts, drive_ig_reel, ig_ai, fb_7pages_ai, fb_psych_ai, yt_to_fb, tier1_ai_video, reaction, daily_report)"
         required: false
         default: ""
       force:
@@ -17,6 +17,15 @@ on:
         type: boolean
         required: false
         default: false
+      dry_run:
+        description: "Preview without uploading (for surajthoughts_drive_shorts / yt_to_fb)"
+        type: boolean
+        required: false
+        default: false
+      slot_hour:
+        description: "Optional target IST hour (9, 13, 17, 21) when forcing surajthoughts_drive_shorts"
+        required: false
+        default: ""
       video_url:
         description: "Video URL (when job=reaction)"
         required: false
@@ -34,6 +43,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: write
+
 jobs:
   run-scheduler:
     runs-on: ubuntu-latest
@@ -46,8 +58,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Install FFmpeg & dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install -r requirements.txt
 
       - name: Run scheduled automation
         env:
@@ -73,11 +87,17 @@ jobs:
           elif [ "${{ inputs.job }}" = "daily_report" ]; then
             python daily_report.py --upload-drive
           elif [ -n "${{ inputs.job }}" ]; then
-            FORCE_FLAG=""
+            EXTRA_ARGS=()
             if [ "${{ inputs.force }}" = "true" ]; then
-              FORCE_FLAG="--force"
+              EXTRA_ARGS+=(--force)
             fi
-            python runner.py --job "${{ inputs.job }}" $FORCE_FLAG
+            if [ "${{ inputs.dry_run }}" = "true" ]; then
+              EXTRA_ARGS+=(--dry-run)
+            fi
+            if [ -n "${{ inputs.slot_hour }}" ]; then
+              EXTRA_ARGS+=(--slot-hour "${{ inputs.slot_hour }}")
+            fi
+            python runner.py --job "${{ inputs.job }}" "${EXTRA_ARGS[@]}"
           else
             python runner.py --auto
             # Update daily Excel report on Google Drive once per day at 16:00 UTC (21:30 IST)
@@ -86,6 +106,18 @@ jobs:
             fi
           fi
 
+      - name: Commit updated Drive & feed state files
+        run: |
+          git config user.name "suraj-social-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Surajthoughts Drive & state ledger [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash && git push && break
+              sleep 4
+            done
+          fi
       - name: Upload daily report artifact (if generated)
         if: hashFiles('all_accounts_upload_plan.xlsx') != ''
         uses: actions/upload-artifact@v4

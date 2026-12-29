@@ -26,9 +26,18 @@ class YouTubeToFacebookMapping:
 DRIVE_YT_FB_FOLDER_ID = "1qt0UVmpeC21AfTdVQEdD4kD7ND51SGeO"
 DRIVE_REACTION_FOLDER_ID = "1JkB4eXAqUFeA7uynH211UdWsKBVGwFyw"
 DRIVE_IG_REELS_FOLDER_ID = "1Z2AJhpg6TxTGnB01sf7H3TwWiF6oeRw6"
+DRIVE_SURAJTHOUGHTS_FOLDER_ID = "1O-T5OpNjtv-T6EetJuUqlPvcbPTZ1RJH"
+SURAJTHOUGHTS_UPLOADED_SUBFOLDER = "Uploaded"
+SURAJTHOUGHTS_DRIVE_STATE_FILE = "state/surajthoughts_drive_state.json"
 
-# Local brand logo path (relative to repo root)
+# Local brand logo paths (relative to repo root)
 BRAND_LOGO_FILE = "assets/brand_logo.jpg"
+SURAJTHOUGHTS_LOGO_FILE = "assets/surajthoughts_logo.png"
+
+# Surajthoughts Drive Shorts schedule in IST (9 AM, 1 PM, 5 PM, 9 PM daily)
+SURAJTHOUGHTS_SHORTS_HOURS_IST = (9, 13, 17, 21)
+SURAJTHOUGHTS_MAX_SHORT_SEC = 180.0
+SURAJTHOUGHTS_PRIORITY_SHORT_SEC = 60.0
 
 # Facebook Page IDs
 FB_PAGE_SURAJSUMANSURAJ = "1483652811501441"

@@ -10,11 +10,13 @@ from dotenv import load_dotenv
 import config
 import jobs
 
-load_dotenv()
+REPO_ROOT = jobs.Path(__file__).resolve().parent
+load_dotenv(REPO_ROOT / ".env")
 
 JOB_MAP: Dict[str, Callable[..., Dict[str, Any]]] = {
     "drive_yt_fb": jobs.run_drive_to_yt_fb,
     "drive_reaction_yt_fb": jobs.run_drive_reaction_to_yt_fb,
+    "surajthoughts_drive_shorts": jobs.run_surajthoughts_drive_shorts,
     "drive_ig_reel": jobs.run_drive_to_ig_reel,
     "ig_ai": jobs.run_ig_ai_posts,
     "fb_7pages_ai": jobs.run_fb_7pages_ai_posts,
@@ -37,7 +39,15 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
         "jobs": {},
     }
 
-    # :30 slot -> Drive to YouTube uploads disabled by default (unified in yt_ops_system)
+    # Dedicated @surajthoughts Drive Shorts (9 AM, 1 PM, 5 PM, 9 PM IST, deduped + moved to Uploaded)
+    try:
+        results["jobs"]["surajthoughts_drive_shorts"] = jobs.run_surajthoughts_drive_shorts(
+            hour_override=eff_hour, minute_override=eff_min
+        )
+    except Exception as exc:  # noqa: BLE001
+        results["jobs"]["surajthoughts_drive_shorts"] = {"error": str(exc)}
+
+    # :30 slot -> Legacy bulk Drive-to-YouTube jobs remain disabled
     if 20 <= eff_min <= 45:
         if getattr(config, "ENABLE_AUTO_YOUTUBE_UPLOADS", False):
             for name in ("drive_yt_fb", "drive_reaction_yt_fb"):
@@ -48,7 +58,7 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
         else:
             results["jobs"]["youtube_drive_auto"] = {
                 "skipped": True,
-                "reason": "Disabled to prevent duplicate/reused YouTube uploads; managed by yt_ops_system.",
+                "reason": "Legacy bulk jobs disabled; @surajthoughts Drive Shorts handled by surajthoughts_drive_shorts.",
             }
     else:
         # :00 slot -> Instagram & Facebook scheduled jobs
@@ -84,8 +94,9 @@ def main() -> int:
     )
     parser.add_argument("--hour", type=int, default=None, help="Override IST hour (0-23)")
     parser.add_argument("--minute", type=int, default=None, help="Override IST minute (0-59)")
+    parser.add_argument("--slot-hour", type=int, default=None, help="Target IST slot hour (9, 13, 17, 21)")
     parser.add_argument("--force", action="store_true", help="Ignore schedule hour check")
-    parser.add_argument("--dry-run", action="store_true", help="Preview without posting (yt_to_fb)")
+    parser.add_argument("--dry-run", action="store_true", help="Preview without posting")
     parser.add_argument("--group", default=None, help="Filter channel group for yt_to_fb (tier1_high, tier2_medium, tier3_early)")
     parser.add_argument("--video-url", default=None, help="Video URL for --job reaction")
     parser.add_argument("--title", default=None, help="Video title for --job reaction")
@@ -98,6 +109,14 @@ def main() -> int:
 
     if args.auto:
         output = run_auto(args.hour, args.minute)
+    elif args.job == "surajthoughts_drive_shorts":
+        output = jobs.run_surajthoughts_drive_shorts(
+            hour_override=args.hour,
+            minute_override=args.minute,
+            force=args.force,
+            dry_run=args.dry_run,
+            slot_hour=args.slot_hour,
+        )
     elif args.job == "reaction":
         if not args.video_url or not args.title:
             parser.error("--job reaction requires --video-url and --title")

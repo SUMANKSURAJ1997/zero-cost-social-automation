@@ -2,15 +2,109 @@
 
 import asyncio
 import base64
+import json
 import os
 import subprocess
 import tempfile
 from pathlib import Path
-from typing import Tuple
+from typing import Any, Dict, Tuple
 
 import requests
 
 from clients.ai_client import generate_post_text
+
+
+def probe_media_info(input_video: Path) -> Dict[str, Any]:
+    """Return width, height, duration_sec, and has_audio for a local video file."""
+    cmd = [
+        "ffprobe",
+        "-v",
+        "error",
+        "-show_entries",
+        "format=duration:stream=codec_type,width,height",
+        "-of",
+        "json",
+        str(input_video),
+    ]
+    data = json.loads(subprocess.check_output(cmd, text=True))
+    width = 0
+    height = 0
+    has_audio = False
+    for st in data.get("streams", []):
+        if st.get("codec_type") == "video" and not width:
+            width = int(st.get("width") or 0)
+            height = int(st.get("height") or 0)
+        elif st.get("codec_type") == "audio":
+            has_audio = True
+    dur = float(data.get("format", {}).get("duration") or 0.0)
+    return {
+        "width": width,
+        "height": height,
+        "duration_sec": round(dur, 2),
+        "has_audio": has_audio,
+    }
+
+
+def add_top_left_brand_logo(
+    input_video: Path,
+    output_video: Path,
+    logo_path: Path,
+    target_width: int = 1080,
+    target_height: int = 1920,
+    margin_px: int = 24,
+    logo_width_pct: int = 36,
+    opacity: float = 0.94,
+) -> Path:
+    """Scale video cleanly to Shorts/Long frame and overlay transparent channel logo in TOP-LEFT corner."""
+    if not logo_path.exists():
+        raise FileNotFoundError(f"HARD STOP: Top-left channel logo missing at {logo_path}")
+
+    info = probe_media_info(input_video)
+    logo_w = max(180, int(round(target_width * (max(10, logo_width_pct) / 100.0))))
+    alpha = max(0.2, min(1.0, float(opacity)))
+
+    # Preserve portrait/landscape framing without stretching; scale + center-crop cleanly
+    fc = (
+        f"[0:v]scale={target_width}:{target_height}:force_original_aspect_ratio=increase,"
+        f"crop={target_width}:{target_height},setsar=1,fps=30,format=yuv420p[base];"
+        f"[1:v]scale={logo_w}:-1,format=rgba,colorchannelmixer=aa={alpha:.2f}[logo];"
+        f"[base][logo]overlay=x={int(margin_px)}:y={int(margin_px)}[vout]"
+    )
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-i",
+        str(input_video),
+        "-i",
+        str(logo_path),
+        "-filter_complex",
+        fc,
+        "-map",
+        "[vout]",
+    ]
+    if info.get("has_audio"):
+        cmd.extend(["-map", "0:a", "-c:a", "aac", "-b:a", "160k", "-af", "loudnorm=I=-14:TP=-1.5:LRA=9"])
+    else:
+        cmd.extend(["-an"])
+    cmd.extend(
+        [
+            "-c:v",
+            "libx264",
+            "-preset",
+            "fast",
+            "-crf",
+            "21",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            str(output_video),
+        ]
+    )
+    subprocess.run(cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if not output_video.exists() or output_video.stat().st_size < 10_000:
+        raise RuntimeError(f"FFmpeg rendered invalid video: {output_video}")
+    return output_video
 
 
 def add_logo_watermark(

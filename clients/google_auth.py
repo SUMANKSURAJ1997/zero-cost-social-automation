@@ -22,19 +22,27 @@ def load_credentials(
     """Load and refresh Google OAuth2 credentials from env JSON or token file."""
     token_json = os.getenv(token_json_env, "").strip()
     token_file = os.getenv(token_file_env, "").strip()
+    repo_root = Path(__file__).resolve().parent.parent
     creds: Optional[Credentials] = None
+
+    token_path: Optional[Path] = None
+    if token_file:
+        cand = Path(token_file)
+        if not cand.is_absolute() and not cand.exists() and (repo_root / cand).exists():
+            cand = repo_root / cand
+        token_path = cand
 
     if token_json:
         info = json.loads(token_json)
         creds = Credentials.from_authorized_user_info(info, scopes)
-    elif token_file and Path(token_file).exists():
-        creds = Credentials.from_authorized_user_file(token_file, scopes)
+    elif token_path and token_path.exists():
+        creds = Credentials.from_authorized_user_file(str(token_path), scopes)
 
     if creds and creds.expired and creds.refresh_token:
         creds.refresh(Request())
-        if token_file and not token_json:
-            Path(token_file).parent.mkdir(parents=True, exist_ok=True)
-            Path(token_file).write_text(creds.to_json(), encoding="utf-8")
+        if token_path and not token_json:
+            token_path.parent.mkdir(parents=True, exist_ok=True)
+            token_path.write_text(creds.to_json(), encoding="utf-8")
         return creds
 
     if creds and creds.valid:
