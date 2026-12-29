@@ -33,10 +33,13 @@ SURAJTHOUGHTS_DRIVE_STATE_FILE = "state/surajthoughts_drive_state.json"
 # Local brand logo paths (relative to repo root)
 BRAND_LOGO_FILE = "assets/brand_logo.jpg"
 SURAJTHOUGHTS_LOGO_FILE = "assets/surajthoughts_logo.png"
+SURAJTHOUGHTS_LOGO_POSITION = "top-right"
+SURAJTHOUGHTS_OUTRO_VOICE_FILE = "assets/surajthoughts_subscribe_outro.wav"
+SURAJTHOUGHTS_SUBSCRIBE_PILL_FILE = "assets/surajthoughts_subscribe_pill.png"
 
 # Surajthoughts Drive Shorts schedule in IST (9 AM, 1 PM, 5 PM, 9 PM daily)
 SURAJTHOUGHTS_SHORTS_HOURS_IST = (9, 13, 17, 21)
-SURAJTHOUGHTS_MAX_SHORT_SEC = 180.0
+SURAJTHOUGHTS_MAX_SHORT_SEC = 175.0
 SURAJTHOUGHTS_PRIORITY_SHORT_SEC = 60.0
 
 # Facebook Page IDs

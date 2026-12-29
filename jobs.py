@@ -17,6 +17,7 @@ from clients.meta_client import MetaClient
 from clients.video_processor import (
     add_logo_watermark,
     add_top_left_brand_logo,
+    add_top_right_logo_and_outro,
     build_character_audio_video,
     build_hindi_branded_video,
     probe_media_info,
@@ -348,7 +349,14 @@ def run_surajthoughts_drive_shorts(
 
     logo_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_LOGO_FILE
     if not logo_path.exists():
-        raise FileNotFoundError(f"HARD STOP: Surajthoughts top-left logo missing at {logo_path}")
+        raise FileNotFoundError(f"HARD STOP: Surajthoughts brand logo missing at {logo_path}")
+    outro_voice_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_OUTRO_VOICE_FILE
+    sub_pill_path = Path(__file__).resolve().parent / config.SURAJTHOUGHTS_SUBSCRIBE_PILL_FILE
+    outro_dur = (
+        float(probe_media_info(outro_voice_path).get("duration_sec", 0.0))
+        if outro_voice_path.exists()
+        else 0.0
+    )
 
     drive = DriveClient()
     files = drive.list_videos(config.DRIVE_SURAJTHOUGHTS_FOLDER_ID)
@@ -384,7 +392,7 @@ def run_surajthoughts_drive_shorts(
             info = probe_media_info(raw_path)
             if info["width"] > info["height"]:
                 continue
-            if info["duration_sec"] > config.SURAJTHOUGHTS_MAX_SHORT_SEC + 0.5:
+            if info["duration_sec"] + outro_dur > 180.0:
                 continue
             chosen = cand
             media_info = info
@@ -397,19 +405,25 @@ def run_surajthoughts_drive_shorts(
                     "selected_name": cand.get("name"),
                     "story_key": cand["_story_key"],
                     "media_info": media_info,
+                    "outro_duration_sec": outro_dur,
+                    "estimated_final_duration_sec": round(info["duration_sec"] + outro_dur, 2),
+                    "logo_position": config.SURAJTHOUGHTS_LOGO_POSITION,
                     "title": title,
                     "description": desc,
                     "tags": tags,
                     "logo_path": str(logo_path),
+                    "outro_voice_path": str(outro_voice_path) if outro_voice_path.exists() else "",
                     "candidates_remaining": len(candidates),
                     "duplicates_skipped": skipped_dups,
                 }
 
             branded_path = tmp_dir / f"{cand['id']}_surajthoughts_1080x1920.mp4"
-            add_top_left_brand_logo(
+            add_top_right_logo_and_outro(
                 input_video=raw_path,
                 output_video=branded_path,
                 logo_path=logo_path,
+                outro_voice_path=outro_voice_path if outro_voice_path.exists() else None,
+                subscribe_pill_path=sub_pill_path if sub_pill_path.exists() else None,
                 target_width=1080,
                 target_height=1920,
                 margin_px=24,
@@ -473,8 +487,9 @@ def run_surajthoughts_drive_shorts(
         "slot": slot_info,
         "file_id": chosen["id"],
         "file_name": chosen.get("name", ""),
-        "duration_sec": media_info.get("duration_sec", 0.0),
-        "logo_applied": "top-left",
+        "duration_sec": round(media_info.get("duration_sec", 0.0) + outro_dur, 2),
+        "logo_applied": config.SURAJTHOUGHTS_LOGO_POSITION,
+        "outro_voice_added": outro_voice_path.exists(),
         "moved_to_subfolder": config.SURAJTHOUGHTS_UPLOADED_SUBFOLDER,
         "uploaded_subfolder_id": moved_folder_id,
         "youtube_id": yt_res.get("id", ""),
