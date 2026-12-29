@@ -47,9 +47,10 @@ IG_BRAND_IMAGE_URL = f"{CARD_BASE_URL}/suraj_suman_suraj.jpg"
 
 # IST Schedule Slots
 SLOTS_4X_HOURS = {9, 13, 18, 21}
-# YouTube Data API v3 allows 10,000 units/day (1,600/upload -> max 6/day total).
-DRIVE_YT_FB_HOURS = {9, 13, 21}
-DRIVE_REACTION_YT_FB_HOURS = {9, 18, 21}
+# Legacy bulk Drive-to-YouTube uploads disabled; @surajthoughts Drive Shorts run via dedicated job.
+DRIVE_YT_FB_HOURS: set[int] = set()
+DRIVE_REACTION_YT_FB_HOURS: set[int] = set()
+ENABLE_AUTO_YOUTUBE_UPLOADS = False
 
 IG_AI_SLOTS: Dict[int, str] = {
     9: "9:00 AM IST Morning Prayer & Gratitude",
@@ -199,7 +200,7 @@ YOUTUBE_TO_FACEBOOK_MAPPINGS: List[YouTubeToFacebookMapping] = [
 
 YOUTUBE_MONETIZATION_GROUPS: Dict[str, List[str]] = {
     "tier1_high": ["Wild Wonder's Daily", "UnsolvedScience_Suraj"],
-    "tier2_medium": ["Wealth Wise", "surajsumansuraj", "Surajthoughts"],
+    "tier2_medium": ["Wealth Wise", "Surajthoughts"],
     "tier3_early": ["fifalife", "The Wealth Lab", "Psychology Simplified", "Miko"],
 }
 

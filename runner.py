@@ -7,6 +7,7 @@ from typing import Any, Callable, Dict
 
 from dotenv import load_dotenv
 
+import config
 import jobs
 
 load_dotenv()
@@ -36,13 +37,19 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
         "jobs": {},
     }
 
-    # :30 slot -> Drive to YouTube & Facebook (Mind Hacks + REACTION)
+    # :30 slot -> Drive to YouTube uploads disabled by default (unified in yt_ops_system)
     if 20 <= eff_min <= 45:
-        for name in ("drive_yt_fb", "drive_reaction_yt_fb"):
-            try:
-                results["jobs"][name] = JOB_MAP[name](hour_override=eff_hour)
-            except Exception as exc:  # noqa: BLE001
-                results["jobs"][name] = {"error": str(exc)}
+        if getattr(config, "ENABLE_AUTO_YOUTUBE_UPLOADS", False):
+            for name in ("drive_yt_fb", "drive_reaction_yt_fb"):
+                try:
+                    results["jobs"][name] = JOB_MAP[name](hour_override=eff_hour)
+                except Exception as exc:  # noqa: BLE001
+                    results["jobs"][name] = {"error": str(exc)}
+        else:
+            results["jobs"]["youtube_drive_auto"] = {
+                "skipped": True,
+                "reason": "Disabled to prevent duplicate/reused YouTube uploads; managed by yt_ops_system.",
+            }
     else:
         # :00 slot -> Instagram & Facebook scheduled jobs
         for name in ("drive_ig_reel", "ig_ai", "fb_7pages_ai", "fb_psych_ai", "tier1_ai_video"):
