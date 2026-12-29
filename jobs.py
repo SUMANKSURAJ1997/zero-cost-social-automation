@@ -321,7 +321,7 @@ def run_surajthoughts_drive_shorts(
     dry_run: bool = False,
     slot_hour: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Download 1 unique Short from Surajthoughts Drive, add top-left logo, auto-schedule Public, move to Uploaded."""
+    """Download 1 unique Short from Surajthoughts Drive, add top-right logo + subscribe outro, auto-schedule Public, move to Uploaded."""
     now_ist = datetime.now(IST)
     if hour_override is not None or minute_override is not None:
         now_ist = now_ist.replace(
@@ -338,7 +338,6 @@ def run_surajthoughts_drive_shorts(
         completed_slots=set(state.get("completed_slots", [])),
         slot_hour=slot_hour,
         force=force,
-        allowed_hours=config.DRIVE_REACTION_YT_FB_HOURS,
     )
     if not slot_info:
         return {
