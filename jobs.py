@@ -345,7 +345,7 @@ def resolve_surajthoughts_due_slot(
         if s_key in completed_slots:
             continue
         target_dt = datetime(now_ist.year, now_ist.month, now_ist.day, h, 0, 0, tzinfo=IST)
-        if target_dt - timedelta(minutes=40) <= now_ist <= target_dt + timedelta(minutes=55):
+        if target_dt - timedelta(minutes=40) <= now_ist <= target_dt + timedelta(minutes=75):
             pub_utc = (
                 target_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                 if target_dt >= now_ist + timedelta(minutes=2)
@@ -771,6 +771,7 @@ def run_surajthoughts_drive_shorts(
                 default_language="hi",
                 category_id="27",
                 publish_at_utc=slot_info["publish_at_utc"],
+                expected_channel_id="UCRgsMbrQxx5taF40M9tONiA",
             )
             moved_folder_id = drive.ensure_subfolder(
                 config.DRIVE_SURAJTHOUGHTS_FOLDER_ID,

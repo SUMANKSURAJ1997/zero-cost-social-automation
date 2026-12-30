@@ -32,6 +32,7 @@ class YouTubeClient:
         publish_at_utc: Optional[str] = None,
         contains_synthetic_media: bool = False,
         notify_subscribers: bool = True,
+        expected_channel_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """Upload a local video file to YouTube using resumable upload (supports exact publishAt)."""
         snippet: Dict[str, Any] = {
@@ -69,4 +70,10 @@ class YouTubeClient:
         response = None
         while response is None:
             _, response = request.next_chunk()
+
+        actual_cid = str((response.get("snippet") or {}).get("channelId") or "").strip()
+        if expected_channel_id and actual_cid and actual_cid != expected_channel_id:
+            raise RuntimeError(
+                f"Account Mix-up Guard: uploaded to '{actual_cid}', expected '{expected_channel_id}'!"
+            )
         return response
