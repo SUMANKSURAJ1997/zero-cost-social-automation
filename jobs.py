@@ -325,7 +325,7 @@ def resolve_surajthoughts_due_slot(
     slot_hour: Optional[int] = None,
     force: bool = False,
 ) -> Optional[Dict[str, Any]]:
-    """Determine which daily IST slot (9, 13, 17, 21) should be uploaded/scheduled now."""
+    """Determine which daily IST slot (9, 13, 21) should be uploaded/scheduled now."""
     allowed_hours = config.SURAJTHOUGHTS_SHORTS_HOURS_IST
     date_str = now_ist.strftime("%Y-%m-%d")
 

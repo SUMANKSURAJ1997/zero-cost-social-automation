@@ -39,8 +39,11 @@ SURAJTHOUGHTS_LOGO_POSITION = "top-right"
 SURAJTHOUGHTS_OUTRO_VOICE_FILE = "assets/surajthoughts_subscribe_outro.wav"
 SURAJTHOUGHTS_SUBSCRIBE_PILL_FILE = "assets/surajthoughts_subscribe_pill.png"
 
-# Surajthoughts Drive Shorts schedule in IST (9 AM, 1 PM, 5 PM, 9 PM daily)
-SURAJTHOUGHTS_SHORTS_HOURS_IST = (9, 13, 17, 21)
+# Surajthoughts Drive Shorts schedule in IST (9 AM, 1 PM, 9 PM daily) + Alternate-day Long (< 15m) @ 7 PM IST
+SURAJTHOUGHTS_SHORTS_HOURS_IST = (9, 13, 21)
+SURAJTHOUGHTS_LONG_HOUR_IST = 19
+SURAJTHOUGHTS_LONG_CADENCE = "alternate_days"
+SURAJTHOUGHTS_LONG_MAX_MINUTES = 14.5
 SURAJTHOUGHTS_MAX_SHORT_SEC = 175.0
 SURAJTHOUGHTS_PRIORITY_SHORT_SEC = 60.0
 

@@ -1,4 +1,4 @@
-# Registers reliable PC backup tasks for @surajthoughts 4x daily Drive Shorts + 2h Drive cleanup
+# Registers reliable PC backup tasks for @surajthoughts 3x daily Drive Shorts (9 AM, 1 PM, 9 PM IST) + 2h Drive cleanup
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Wrapper = Join-Path $RepoDir "run_surajthoughts_pc.ps1"
 
@@ -8,7 +8,6 @@ $ActionShorts = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-No
 $TriggersShorts = @(
     (New-ScheduledTaskTrigger -Daily -At "08:28AM"),
     (New-ScheduledTaskTrigger -Daily -At "12:28PM"),
-    (New-ScheduledTaskTrigger -Daily -At "04:28PM"),
     (New-ScheduledTaskTrigger -Daily -At "08:28PM"),
     (New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME")
 )

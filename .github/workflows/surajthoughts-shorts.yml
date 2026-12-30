@@ -1,8 +1,8 @@
-name: Surajthoughts Drive Shorts (4x Daily IST)
+name: Surajthoughts Drive Shorts (3x Daily IST - 9 AM, 1 PM, 9 PM)
 
 on:
   schedule:
-    # Dedicated off-peak crons before/around 09:00, 13:00, 17:00, 21:00 IST (UTC+5:30)
+    # Dedicated off-peak crons before/around 09:00, 13:00, 21:00 IST (UTC+5:30)
     # 09:00 IST (03:30 UTC) -> 08:11, 08:41, 09:13 IST
     - cron: "41 2 * * *"
     - cron: "11 3 * * *"
@@ -11,16 +11,12 @@ on:
     - cron: "41 6 * * *"
     - cron: "11 7 * * *"
     - cron: "43 7 * * *"
-    # 17:00 IST (11:30 UTC) -> 16:11, 16:41, 17:13 IST
-    - cron: "41 10 * * *"
-    - cron: "11 11 * * *"
-    - cron: "43 11 * * *"
     # 21:00 IST (15:30 UTC) -> 20:11, 20:41, 21:13 IST
     - cron: "41 14 * * *"
     - cron: "11 15 * * *"
     - cron: "43 15 * * *"
-    # 2h post-publish Drive cleanup -> 11:07, 15:07, 19:07, 23:07 IST
-    - cron: "37 5,9,13,17 * * *"
+    # 2h post-publish Drive cleanup -> 11:07, 15:07, 23:07 IST
+    - cron: "37 5,9,17 * * *"
   workflow_dispatch:
     inputs:
       job:
