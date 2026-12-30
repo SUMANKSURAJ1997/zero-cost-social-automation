@@ -345,7 +345,10 @@ def resolve_surajthoughts_due_slot(
         if s_key in completed_slots:
             continue
         target_dt = datetime(now_ist.year, now_ist.month, now_ist.day, h, 0, 0, tzinfo=IST)
-        if target_dt - timedelta(minutes=40) <= now_ist <= target_dt + timedelta(minutes=75):
+        # Allow up to 55m early (to schedule exact publishAt) and 175m late catch-up so cron delays never skip a slot
+        end_of_day_cap = datetime(now_ist.year, now_ist.month, now_ist.day, 23, 55, 0, tzinfo=IST)
+        late_limit = min(target_dt + timedelta(minutes=175), end_of_day_cap)
+        if target_dt - timedelta(minutes=55) <= now_ist <= late_limit:
             pub_utc = (
                 target_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                 if target_dt >= now_ist + timedelta(minutes=2)

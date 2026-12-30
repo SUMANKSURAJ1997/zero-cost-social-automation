@@ -2,8 +2,8 @@ name: Zero-Cost Social Media Scheduler
 
 on:
   schedule:
-    # Runs at :00 and :30 every hour UTC (matches :00 and :30 IST since IST is UTC+5:30)
-    - cron: "0,30 * * * *"
+    # Off-peak hourly cron (:07) avoids GitHub :00/:30 thundering-herd drops; Surajthoughts runs in surajthoughts-shorts.yml
+    - cron: "7 * * * *"
   repository_dispatch:
     types: [reaction]
   workflow_dispatch:
@@ -45,6 +45,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: zero-cost-repo-state
+  cancel-in-progress: false
 
 jobs:
   run-scheduler:

@@ -1,0 +1,105 @@
+name: Surajthoughts Drive Shorts (4x Daily IST)
+
+on:
+  schedule:
+    # Dedicated off-peak crons before/around 09:00, 13:00, 17:00, 21:00 IST (UTC+5:30)
+    # 09:00 IST (03:30 UTC) -> 08:11, 08:41, 09:13 IST
+    - cron: "41 2 * * *"
+    - cron: "11 3 * * *"
+    - cron: "43 3 * * *"
+    # 13:00 IST (07:30 UTC) -> 12:11, 12:41, 13:13 IST
+    - cron: "41 6 * * *"
+    - cron: "11 7 * * *"
+    - cron: "43 7 * * *"
+    # 17:00 IST (11:30 UTC) -> 16:11, 16:41, 17:13 IST
+    - cron: "41 10 * * *"
+    - cron: "11 11 * * *"
+    - cron: "43 11 * * *"
+    # 21:00 IST (15:30 UTC) -> 20:11, 20:41, 21:13 IST
+    - cron: "41 14 * * *"
+    - cron: "11 15 * * *"
+    - cron: "43 15 * * *"
+    # 2h post-publish Drive cleanup -> 11:07, 15:07, 19:07, 23:07 IST
+    - cron: "37 5,9,13,17 * * *"
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Job to run"
+        required: true
+        default: "surajthoughts_drive_shorts"
+        type: choice
+        options:
+          - surajthoughts_drive_shorts
+          - surajthoughts_cleanup_published
+          - surajthoughts_audit_duplicates
+      force:
+        description: "Force run outside scheduled IST slot"
+        type: boolean
+        required: false
+        default: false
+      dry_run:
+        description: "Preview without uploading/deleting"
+        type: boolean
+        required: false
+        default: false
+      slot_hour:
+        description: "Optional target IST hour (9, 13, 17, 21) when forcing"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zero-cost-repo-state
+  cancel-in-progress: false
+
+jobs:
+  surajthoughts-shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg & dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install -r requirements.txt
+
+      - name: Run @surajthoughts Drive Shorts & 2h Cleanup
+        env:
+          GOOGLE_DRIVE_TOKEN_JSON: ${{ secrets.GOOGLE_DRIVE_TOKEN_JSON }}
+          YT_SURAJTHOUGHTS_TOKEN_JSON: ${{ secrets.YT_SURAJTHOUGHTS_TOKEN_JSON }}
+        run: |
+          JOB="${{ github.event.inputs.job || 'surajthoughts_drive_shorts' }}"
+          EXTRA_ARGS=()
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            EXTRA_ARGS+=(--force)
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+          if [ -n "${{ github.event.inputs.slot_hour }}" ]; then
+            EXTRA_ARGS+=(--slot-hour "${{ github.event.inputs.slot_hour }}")
+          fi
+          python runner.py --job "$JOB" "${EXTRA_ARGS[@]}"
+
+      - name: Commit updated Surajthoughts state & duplicate ledger
+        if: always()
+        run: |
+          git config user.name "suraj-social-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add state/surajthoughts_drive_state.json state/surajthoughts_publish_duplicate_ledger.csv state/surajthoughts_drive_inventory.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(surajthoughts): sync Drive Shorts state & ledger [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash && git push && break
+              sleep 4
+            done
+          fi

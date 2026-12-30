@@ -153,6 +153,14 @@ def main() -> int:
         output = JOB_MAP[args.job](hour_override=args.hour, force=args.force)
 
     print(json.dumps(output, indent=2, ensure_ascii=False))
+    if isinstance(output, dict):
+        jobs_map = output.get("jobs")
+        if isinstance(jobs_map, dict):
+            for critical in ("surajthoughts_drive_shorts", "surajthoughts_cleanup_published"):
+                if isinstance(jobs_map.get(critical), dict) and jobs_map[critical].get("error"):
+                    return 1
+        elif output.get("error"):
+            return 1
     return 0
 
 
