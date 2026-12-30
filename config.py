@@ -61,10 +61,12 @@ IG_BRAND_IMAGE_URL = f"{CARD_BASE_URL}/suraj_suman_suraj.jpg"
 
 # IST Schedule Slots
 SLOTS_4X_HOURS = {9, 13, 18, 21}
-# Legacy bulk Drive-to-YouTube uploads disabled; @surajthoughts Drive Shorts run via dedicated job.
+# Legacy bulk Drive-to-YouTube uploads disabled; @surajthoughts Drive Shorts require Private-first safety gate.
 DRIVE_YT_FB_HOURS: set[int] = set()
 DRIVE_REACTION_YT_FB_HOURS: set[int] = set()
 ENABLE_AUTO_YOUTUBE_UPLOADS = False
+YOUTUBE_EMERGENCY_HOLD = True  # Must review Community Guidelines / Private drafts before re-enabling
+SURAJTHOUGHTS_APPROVE_PUBLIC = False
 
 IG_AI_SLOTS: Dict[int, str] = {
     9: "9:00 AM IST Morning Prayer & Gratitude",

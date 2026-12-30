@@ -108,6 +108,11 @@ def main() -> int:
     parser.add_argument("--slot-hour", type=int, default=None, help="Target IST slot hour (9, 13, 17, 21)")
     parser.add_argument("--force", action="store_true", help="Ignore schedule hour check")
     parser.add_argument("--dry-run", action="store_true", help="Preview without posting")
+    parser.add_argument(
+        "--approve-public",
+        action="store_true",
+        help="Explicitly approve Public/scheduled release (default uploads Private only)",
+    )
     parser.add_argument("--group", default=None, help="Filter channel group for yt_to_fb (tier1_high, tier2_medium, tier3_early)")
     parser.add_argument("--video-url", default=None, help="Video URL for --job reaction")
     parser.add_argument("--title", default=None, help="Video title for --job reaction")
@@ -127,6 +132,7 @@ def main() -> int:
             force=args.force,
             dry_run=args.dry_run,
             slot_hour=args.slot_hour,
+            approve_public=args.approve_public,
         )
     elif args.job == "surajthoughts_cleanup_published":
         output = jobs.cleanup_published_surajthoughts_drive_files(

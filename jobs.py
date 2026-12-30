@@ -123,7 +123,12 @@ def _run_drive_folder_to_yt_fb(
             token_json_env=yt_token_json_env,
         )
         yt_res = yt.upload_video(
-            file_path=yt_branded_path, title=title, description=description
+            file_path=yt_branded_path,
+            title=title,
+            description=description,
+            privacy_status="private",
+            publish_at_utc=None,
+            approve_public=False,
         )
 
         fb_id = None
@@ -140,10 +145,10 @@ def _run_drive_folder_to_yt_fb(
         except Exception as exc:  # noqa: BLE001
             fb_error = str(exc)
 
-    drive.delete_file(file_id)
     return {
         "posted": True,
-        "deleted_from_drive": True,
+        "deleted_from_drive": False,
+        "privacy_status": "private",
         "logo_applied": True,
         "fb_hindi_dubbed": fb_id is not None,
         "file_id": file_id,
@@ -626,8 +631,14 @@ def run_surajthoughts_drive_shorts(
     force: bool = False,
     dry_run: bool = False,
     slot_hour: Optional[int] = None,
+    approve_public: bool = False,
 ) -> Dict[str, Any]:
-    """Download 1 unique Short from Surajthoughts Drive, add top-right logo + subscribe outro, auto-schedule Public, move to Uploaded, and queue 2h post-publish Drive delete."""
+    """Download 1 unique Short from Surajthoughts Drive, add top-right logo + subscribe outro, upload Private-first unless approved."""
+    if getattr(config, "YOUTUBE_EMERGENCY_HOLD", False) and not dry_run:
+        return {
+            "skipped": True,
+            "reason": "YOUTUBE_EMERGENCY_HOLD active — uploads paused pending Studio audit & approval.",
+        }
     cleanup_summary: Dict[str, Any] = {}
     try:
         cleanup_summary = cleanup_published_surajthoughts_drive_files(dry_run=dry_run)
@@ -761,6 +772,7 @@ def run_surajthoughts_drive_shorts(
                 opacity=0.94,
             )
 
+            can_publish = bool(approve_public and getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
             yt = YouTubeClient(
                 token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
                 token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
@@ -770,11 +782,12 @@ def run_surajthoughts_drive_shorts(
                 title=chosen_title,
                 description=description,
                 tags=tags,
-                privacy_status="public",
+                privacy_status="public" if can_publish else "private",
                 default_language="hi",
                 category_id="27",
-                publish_at_utc=slot_info["publish_at_utc"],
+                publish_at_utc=slot_info["publish_at_utc"] if can_publish else None,
                 expected_channel_id="UCRgsMbrQxx5taF40M9tONiA",
+                approve_public=can_publish,
             )
             moved_folder_id = drive.ensure_subfolder(
                 config.DRIVE_SURAJTHOUGHTS_FOLDER_ID,
@@ -796,7 +809,8 @@ def run_surajthoughts_drive_shorts(
 
     uploaded_utc = datetime.now(timezone.utc)
     uploaded_utc_iso = uploaded_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-    published_utc_iso = slot_info["publish_at_utc"] or uploaded_utc_iso
+    can_publish = bool(approve_public and getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+    published_utc_iso = (slot_info["publish_at_utc"] if can_publish else None) or uploaded_utc_iso
     pub_dt = _parse_utc_iso(published_utc_iso) or uploaded_utc
     wait_hours = float(getattr(config, "SURAJTHOUGHTS_DELETE_AFTER_PUBLISH_HOURS", 2.0))
     delete_after_utc_iso = (pub_dt + timedelta(hours=wait_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -825,8 +839,10 @@ def run_surajthoughts_drive_shorts(
         "published_at_utc": published_utc_iso,
         "delete_after_utc": delete_after_utc_iso,
         "uploaded_subfolder_id": moved_folder_id,
+        "privacy_status": "public" if can_publish else "private",
     }
-    state["pending_drive_deletions"].append(pending_entry)
+    if can_publish:
+        state["pending_drive_deletions"].append(pending_entry)
     state["history"].append(
         {
             "uploaded_at_ist": now_ist.isoformat(timespec="seconds"),
@@ -1209,7 +1225,10 @@ def run_reaction_webhook_job(
             title=title,
             description=desc,
             tags=tag_list,
-            notify_subscribers=True,
+            privacy_status="private",
+            publish_at_utc=None,
+            approve_public=False,
+            notify_subscribers=False,
         )
 
         meta = MetaClient()

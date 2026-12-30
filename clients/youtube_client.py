@@ -26,15 +26,16 @@ class YouTubeClient:
         title: str,
         description: str,
         tags: Optional[List[str]] = None,
-        privacy_status: str = "public",
+        privacy_status: str = "private",
         default_language: str = "en",
         category_id: str = "27",
         publish_at_utc: Optional[str] = None,
         contains_synthetic_media: bool = False,
         notify_subscribers: bool = True,
         expected_channel_id: Optional[str] = None,
+        approve_public: bool = False,
     ) -> Dict[str, Any]:
-        """Upload a local video file to YouTube using resumable upload (supports exact publishAt)."""
+        """Upload a local video file to YouTube as Private first unless explicitly approved."""
         snippet: Dict[str, Any] = {
             "title": title[:100],
             "description": description[:5000],
@@ -45,14 +46,19 @@ class YouTubeClient:
         if tags:
             snippet["tags"] = tags[:15]
 
-        # YouTube Data API requires privacyStatus='private' when setting scheduled publishAt
-        effective_privacy = "private" if publish_at_utc else privacy_status
+        # Safety gate: never schedule or publish publicly unless approve_public=True.
+        effective_publish_at = publish_at_utc if approve_public else None
+        effective_privacy = (
+            "private"
+            if (not approve_public or effective_publish_at)
+            else privacy_status
+        )
         status: Dict[str, Any] = {
             "privacyStatus": effective_privacy,
             "selfDeclaredMadeForKids": False,
         }
-        if publish_at_utc:
-            status["publishAt"] = publish_at_utc
+        if effective_publish_at:
+            status["publishAt"] = effective_publish_at
         if contains_synthetic_media:
             status["containsSyntheticMedia"] = True
 
