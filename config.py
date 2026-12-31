@@ -68,8 +68,8 @@ SLOTS_4X_HOURS = {9, 13, 18, 21}
 DRIVE_YT_FB_HOURS: set[int] = set()
 DRIVE_REACTION_YT_FB_HOURS: set[int] = set()
 ENABLE_AUTO_YOUTUBE_UPLOADS = False
-YOUTUBE_EMERGENCY_HOLD = True  # Must review Community Guidelines / Private drafts before re-enabling
-SURAJTHOUGHTS_APPROVE_PUBLIC = False
+YOUTUBE_EMERGENCY_HOLD = False  # Separate @surajthoughts Drive Shorts & Alt-Day Long (<15m) enabled per owner approval
+SURAJTHOUGHTS_APPROVE_PUBLIC = True
 
 IG_AI_SLOTS: Dict[int, str] = {
     9: "9:00 AM IST Morning Prayer & Gratitude",

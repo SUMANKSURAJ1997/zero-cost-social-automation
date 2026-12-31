@@ -291,6 +291,8 @@ def _upsert_surajthoughts_ledger_rows(csv_path: Path, updates: List[Dict[str, An
 def _load_drive_state(path: Path) -> Dict[str, Any]:
     default_state = {
         "completed_slots": [],
+        "completed_long_dates": [],
+        "long_completed_titles": [],
         "uploaded_file_ids": [],
         "uploaded_story_keys": [],
         "uploaded_md5s": [],
@@ -298,6 +300,7 @@ def _load_drive_state(path: Path) -> Dict[str, Any]:
         "duplicate_records": [],
         "deleted_history": [],
         "history": [],
+        "long_history": [],
     }
     if not path.exists():
         return default_state
@@ -314,8 +317,11 @@ def _save_drive_state(path: Path, state: Dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     # Keep permanent dedup keys (`uploaded_file_ids`, `uploaded_story_keys`, `uploaded_md5s`, `duplicate_records`) unbounded
     state["completed_slots"] = state["completed_slots"][-200:]
+    state["completed_long_dates"] = state.get("completed_long_dates", [])[-200:]
+    state["long_completed_titles"] = state.get("long_completed_titles", [])[-200:]
     state["history"] = state["history"][-250:]
-    state["deleted_history"] = state["deleted_history"][-300:]
+    state["long_history"] = state.get("long_history", [])[-200:]
+    state["deleted_history"] = state.get("deleted_history", [])[-300:]
     path.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
@@ -772,7 +778,10 @@ def run_surajthoughts_drive_shorts(
                 opacity=0.94,
             )
 
-            can_publish = bool(approve_public and getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+            can_publish = bool(
+                (approve_public or getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+                and not getattr(config, "YOUTUBE_EMERGENCY_HOLD", False)
+            )
             yt = YouTubeClient(
                 token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
                 token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
@@ -809,7 +818,10 @@ def run_surajthoughts_drive_shorts(
 
     uploaded_utc = datetime.now(timezone.utc)
     uploaded_utc_iso = uploaded_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-    can_publish = bool(approve_public and getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+    can_publish = bool(
+        (approve_public or getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+        and not getattr(config, "YOUTUBE_EMERGENCY_HOLD", False)
+    )
     published_utc_iso = (slot_info["publish_at_utc"] if can_publish else None) or uploaded_utc_iso
     pub_dt = _parse_utc_iso(published_utc_iso) or uploaded_utc
     wait_hours = float(getattr(config, "SURAJTHOUGHTS_DELETE_AFTER_PUBLISH_HOURS", 2.0))
@@ -900,6 +912,160 @@ def run_surajthoughts_drive_shorts(
         "delete_after_ist": _utc_to_ist_str(delete_after_utc_iso),
         "duplicates_skipped": skipped_dups,
         "cleanup_2h": cleanup_summary,
+    }
+
+
+def run_surajthoughts_alternate_long(
+    hour_override: Optional[int] = None,
+    minute_override: Optional[int] = None,
+    force: bool = False,
+    dry_run: bool = False,
+    approve_public: bool = False,
+) -> Dict[str, Any]:
+    """Upload one <15-minute (every-2-days, 7:00 PM IST) Long video strictly for @surajthoughts."""
+    if getattr(config, "YOUTUBE_EMERGENCY_HOLD", False) and not dry_run:
+        return {
+            "skipped": True,
+            "reason": "YOUTUBE_EMERGENCY_HOLD active — @surajthoughts Long uploads paused.",
+        }
+
+    from clients import surajthoughts_long_builder  # noqa: PLC0415
+
+    now_ist = datetime.now(IST)
+    if hour_override is not None or minute_override is not None:
+        now_ist = now_ist.replace(
+            hour=now_ist.hour if hour_override is None else int(hour_override),
+            minute=now_ist.minute if minute_override is None else int(minute_override),
+            second=0,
+            microsecond=0,
+        )
+
+    repo_root = Path(__file__).resolve().parent
+    state_path = repo_root / config.SURAJTHOUGHTS_DRIVE_STATE_FILE
+    csv_path = repo_root / config.SURAJTHOUGHTS_LEDGER_CSV
+    state = _load_drive_state(state_path)
+    completed_dates = set(state.get("completed_long_dates", []))
+    slot_info = surajthoughts_long_builder.resolve_long_due_slot(
+        now_ist=now_ist, completed_long_dates=completed_dates, force=force
+    )
+    if not slot_info:
+        return {
+            "skipped": True,
+            "reason": "every-2-days Long not due yet or outside 7 PM IST window",
+            "ist_now": now_ist.isoformat(timespec="minutes"),
+            "completed_long_dates": sorted(completed_dates)[-5:],
+        }
+
+    known_titles = set(state.get("long_completed_titles", []))
+    for row in state.get("long_history", []):
+        if row.get("title"):
+            known_titles.add(str(row["title"]))
+
+    if dry_run:
+        spec = surajthoughts_long_builder.pick_unique_long_spec(
+            known_titles, slot_info["date_str"], allow_gemini=False
+        )
+        return {
+            "dry_run": True,
+            "channel": "@surajthoughts",
+            "cadence": "every_2_days",
+            "max_minutes": config.SURAJTHOUGHTS_LONG_MAX_MINUTES,
+            "slot": slot_info,
+            "planned_title": spec["title"],
+            "chapters_count": len(spec["chapters"]),
+            "source": spec.get("source"),
+        }
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        pkg = surajthoughts_long_builder.build_surajthoughts_long_package(
+            repo_root=repo_root,
+            work_dir=Path(tmpdir),
+            known_titles=known_titles,
+            today_str=slot_info["date_str"],
+            allow_gemini=True,
+        )
+        can_publish = bool(
+            (approve_public or getattr(config, "SURAJTHOUGHTS_APPROVE_PUBLIC", False))
+            and not getattr(config, "YOUTUBE_EMERGENCY_HOLD", False)
+        )
+        yt = YouTubeClient(
+            token_file_env="YT_SURAJTHOUGHTS_TOKEN_FILE",
+            token_json_env="YT_SURAJTHOUGHTS_TOKEN_JSON",
+        )
+        yt_res = yt.upload_video(
+            file_path=pkg["mp4_path"],
+            title=pkg["title"],
+            description=pkg["description"],
+            tags=pkg["tags"],
+            privacy_status="public" if can_publish else "private",
+            default_language="hi",
+            category_id="27",
+            publish_at_utc=slot_info["publish_at_utc"] if can_publish else None,
+            contains_synthetic_media=True,
+            expected_channel_id="UCRgsMbrQxx5taF40M9tONiA",
+            approve_public=can_publish,
+        )
+        yt_id = str(yt_res.get("id", "") or "")
+        if yt_id and pkg.get("thumbnail_path"):
+            try:
+                yt.set_thumbnail(yt_id, pkg["thumbnail_path"])
+            except Exception:
+                pass
+
+    yt_url = f"https://youtu.be/{yt_id}" if yt_id else ""
+    uploaded_utc_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    pub_iso = (slot_info["publish_at_utc"] if can_publish else None) or uploaded_utc_iso
+    if slot_info["date_str"] not in state["completed_long_dates"]:
+        state["completed_long_dates"].append(slot_info["date_str"])
+    if pkg["title"] not in state["long_completed_titles"]:
+        state["long_completed_titles"].append(pkg["title"])
+    state["long_history"].append(
+        {
+            "uploaded_at_ist": now_ist.isoformat(timespec="seconds"),
+            "slot_date": slot_info["date_str"],
+            "publish_at_utc": slot_info["publish_at_utc"] or ("immediate_public" if can_publish else "private"),
+            "title": pkg["title"],
+            "duration_sec": pkg["duration_sec"],
+            "source": pkg["source"],
+            "youtube_id": yt_id,
+            "youtube_url": yt_url,
+            "privacy_status": ("scheduled" if (can_publish and slot_info["publish_at_utc"]) else ("public" if can_publish else "private")),
+        }
+    )
+    _save_drive_state(state_path, state)
+    _upsert_surajthoughts_ledger_rows(
+        csv_path,
+        [
+            {
+                "record_type": "PUBLISHED_LONG",
+                "slot_key": f"{slot_info['date_str']}_19",
+                "channel": "@surajthoughts",
+                "status": f"LONG_{round(pkg['duration_sec'])}S",
+                "file_id": f"LONG-{slot_info['date_str']}",
+                "file_name": pkg["title"],
+                "story_key": normalize_story_key(pkg["title"]),
+                "md5_checksum": "",
+                "title": pkg["title"],
+                "youtube_id": yt_id,
+                "youtube_url": yt_url,
+                "uploaded_at_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
+                "published_at_ist": _utc_to_ist_str(pub_iso),
+                "delete_after_ist": "",
+                "detected_at_ist": now_ist.strftime("%Y-%m-%d %H:%M:%S IST"),
+            }
+        ],
+    )
+    return {
+        "posted": True,
+        "channel": "@surajthoughts",
+        "format": "long_under_15m",
+        "cadence": "every_2_days",
+        "slot": slot_info,
+        "title": pkg["title"],
+        "duration_sec": pkg["duration_sec"],
+        "youtube_id": yt_id,
+        "youtube_url": yt_url,
+        "privacy_status": ("scheduled" if (can_publish and slot_info["publish_at_utc"]) else ("public" if can_publish else "private")),
     }
 
 

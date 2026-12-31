@@ -83,3 +83,8 @@ class YouTubeClient:
                 f"Account Mix-up Guard: uploaded to '{actual_cid}', expected '{expected_channel_id}'!"
             )
         return response
+
+    def set_thumbnail(self, video_id: str, thumbnail_path: Path) -> Dict[str, Any]:
+        """Upload a custom thumbnail (< 2 MB) for a YouTube video."""
+        media = MediaFileUpload(str(thumbnail_path), mimetype="image/jpeg")
+        return self.service.thumbnails().set(videoId=video_id, media_body=media).execute()
