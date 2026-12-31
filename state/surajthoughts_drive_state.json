@@ -1,21 +1,40 @@
 {
   "completed_slots": [
     "2026-12-31_09",
-    "2026-12-31_13"
+    "2026-12-31_13",
+    "2026-12-31_21"
   ],
   "uploaded_file_ids": [
     "1Enj2Hg-7hV92pZZtv5u78Cj5b7x-ax18",
-    "1ZQt6zrV9-TigSNYkYltVw7-IiFMk5YXF"
+    "1ZQt6zrV9-TigSNYkYltVw7-IiFMk5YXF",
+    "1D8tj0a7l1qW2VeG6h-IV3PaJSgLMfqZh"
   ],
   "uploaded_story_keys": [
     "सबकोमाफकरदेनामगरइन",
-    "समाजकोसिर्फखबरोंसे"
+    "समाजकोसिर्फखबरोंसे",
+    "सबकुछमहंगाहोगयासुई"
   ],
   "uploaded_md5s": [
     "e2f8c8fe4762131a2a8d2e42ef357c7b",
-    "80a49f4a0835be8210e2f5d54e99e0ee"
+    "80a49f4a0835be8210e2f5d54e99e0ee",
+    "fadfc8472337e932db18517f32803c67"
   ],
-  "pending_drive_deletions": [],
+  "pending_drive_deletions": [
+    {
+      "file_id": "1D8tj0a7l1qW2VeG6h-IV3PaJSgLMfqZh",
+      "file_name": "सब कुछ महंगा हो गया, सुई से लेकर जहाज तक मगर माचिस आज भी एक रुपए पर अटकी है, #youtubeshorts #story.mp4",
+      "story_key": "सबकुछमहंगाहोगयासुई",
+      "md5_checksum": "fadfc8472337e932db18517f32803c67",
+      "youtube_id": "kiEkVww86po",
+      "youtube_url": "https://youtu.be/kiEkVww86po",
+      "slot_key": "2026-12-31_21",
+      "uploaded_at_utc": "2026-12-31T14:58:47Z",
+      "published_at_utc": "2026-12-31T15:30:00Z",
+      "delete_after_utc": "2026-12-31T17:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public"
+    }
+  ],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -25,7 +44,7 @@
       "duplicate_reason": "duplicate_story_key_published",
       "duplicate_of_ref": "सबकोमाफकरदेनामगरइन",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -36,7 +55,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1G3LEQ-qWbIZQUZXzWSnQZF1cApW36h0S",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -47,7 +66,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1LQywb1Ma3FblSRWMk81cz6DtLS2DPdxL",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -58,7 +77,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1krYXezc7iDx4z1j3yNcGSc35B-pemT9f",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -69,7 +88,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1yvJF8HTGRfZO5J_0Q6Bcw0k6-I8MN-zV",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -80,7 +99,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1uLLzmwrGZnzAWn4r70IB7rCgc8bVddyA",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -91,7 +110,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1EBqjn84cLGu1op54P9AZdza754siP4hf",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -102,7 +121,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1TzGEmSkoSLoZGmfs_Kw_Q-OKCBxYzxep",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -113,7 +132,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -124,7 +143,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1NtRXCRdKmOLnQPi1SHgQZ8c08jNg2bLr",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -135,7 +154,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -146,7 +165,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -157,7 +176,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UCPAhkUE2Tq4vemzJYtLp79gwx0kbkSx",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -168,7 +187,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UCPAhkUE2Tq4vemzJYtLp79gwx0kbkSx",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -179,7 +198,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UGPLm_6nDfkV2mDIEGSyw390I1dzmPio",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -190,7 +209,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1f5qt-wdCWNFc420YaKRYOtn3vfCb1ImO",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -201,7 +220,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1shTKR1SSuZ8_-vMupLtUwiyq2Xo9zvur",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -212,7 +231,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1shTKR1SSuZ8_-vMupLtUwiyq2Xo9zvur",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -223,7 +242,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1kURI1dqU2bmKtRtxhiNAjfPSdTrkyiPF",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -234,7 +253,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1Kn8rkAfm9q7oUgN0_7YgbC02SHLqznSa",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -245,7 +264,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1Zz1gpQyVY1rA33p4eH1oXqFAqnVwjHK4",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -256,7 +275,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1dOGVrVkolZ_zbmjdOvisXQjYuwwixbdF",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -267,7 +286,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "19ZeNX3xDhiT91kKT4yQFU4nh9glgPSLJ",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -278,7 +297,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1q39QYH1qV6Bl0wBwHVfQilX0MoIiwVps",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -289,7 +308,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1lVgW1aRvLLGR57Ls5y1ohu2y3bLQyrN5",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -300,7 +319,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1HWXeZBTThyumuT0Pm7_Y3nz0S6IFziiI",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -311,7 +330,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "16YukiWREeusVRAc8dLnhJ0aOk7bUcppN",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -322,7 +341,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "16YukiWREeusVRAc8dLnhJ0aOk7bUcppN",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -333,7 +352,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1HOcUxPE7Hi2x6eC06lmSgeYddduDZeMh",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -344,7 +363,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "13r0_7CGjJWBuL00bbFcHIKv639jUhd2x",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -355,7 +374,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1fGYvkry0XJLua0J-VswT5cTIOvBy3yA7",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -366,7 +385,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1504WOlSckH9tjpNN78kEi6Xypzb9hPFv",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -377,7 +396,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1nbB7REWi4vZXrZt-uIMwjjyf7itMLXj1",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -388,7 +407,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1m9HIgCfoQzvIAXHlloiZs_wfn4vy_QxG",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -399,7 +418,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1wgMrApS8xIqUEV5qnQJwANjmkEGlXPlY",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -410,7 +429,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1mHUfDdq5dsT9eUHe711prLGGcLVhl5_L",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -421,7 +440,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1P9v-JfBgeIdSqtuB9Z_05Ar28h5RQZzd",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -432,7 +451,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1mgN1URaCw4bm8RTMcxDjLi3txwtvvmMp",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -443,7 +462,29 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "12ft4epyAQwB9WNbjQfODSf3dbV4Tb2cp",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2026-12-31 14:45:05 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1lN4eZ06nJt8IE5U81W5x3n_UAHgivUoi",
+      "file_name": "सबको माफ़ कर देना, मगर इन दो लोगों को कभी माफ़ मत करना। एक तो जिसको आपने अपना #youtubeshorts #story.mp4",
+      "story_key": "सबकोमाफकरदेनामगरइन",
+      "md5_checksum": "e2f8c8fe4762131a2a8d2e42ef357c7b",
+      "duplicate_reason": "duplicate_md5_published",
+      "duplicate_of_ref": "e2f8c8fe4762131a2a8d2e42ef357c7b",
+      "first_detected_ist": "2026-12-31 20:28:03 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "17A5nwksRxLb6NCdCEETPjRY11HHQnFxC",
+      "file_name": "समाज को सिर्फ खबरों से मतलब है किसी के दर्द से कोई मतलब नहीं#ytshorts #motivational.mp4",
+      "story_key": "समाजकोसिर्फखबरोंसे",
+      "md5_checksum": "80a49f4a0835be8210e2f5d54e99e0ee",
+      "duplicate_reason": "duplicate_md5_published",
+      "duplicate_of_ref": "80a49f4a0835be8210e2f5d54e99e0ee",
+      "first_detected_ist": "2026-12-31 20:28:03 IST",
+      "last_seen_ist": "2026-12-31 20:28:03 IST",
       "status": "BLOCKED_DUPLICATE"
     }
   ],
@@ -514,6 +555,21 @@
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
       "deleted_from_drive_at_utc": "2026-12-31T11:22:23Z"
+    },
+    {
+      "uploaded_at_ist": "2026-12-31T20:28:03+05:30",
+      "slot_key": "2026-12-31_21",
+      "publish_at_utc": "2026-12-31T15:30:00Z",
+      "published_at_utc": "2026-12-31T15:30:00Z",
+      "delete_after_utc": "2026-12-31T17:30:00Z",
+      "file_id": "1D8tj0a7l1qW2VeG6h-IV3PaJSgLMfqZh",
+      "file_name": "सब कुछ महंगा हो गया, सुई से लेकर जहाज तक मगर माचिस आज भी एक रुपए पर अटकी है, #youtubeshorts #story.mp4",
+      "story_key": "सबकुछमहंगाहोगयासुई",
+      "md5_checksum": "fadfc8472337e932db18517f32803c67",
+      "duration_sec": 14.58,
+      "youtube_id": "kiEkVww86po",
+      "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "delete_status": "PENDING_DELETE_2H"
     }
   ],
   "completed_long_dates": [
