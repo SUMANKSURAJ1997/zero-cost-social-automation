@@ -11,21 +11,7 @@
   "uploaded_md5s": [
     "e2f8c8fe4762131a2a8d2e42ef357c7b"
   ],
-  "pending_drive_deletions": [
-    {
-      "file_id": "1Enj2Hg-7hV92pZZtv5u78Cj5b7x-ax18",
-      "file_name": "सबको माफ़ कर देना, मगर इन दो लोगों को कभी माफ़ मत करना। एक तो जिसको आपने अपना #youtubeshorts #story.mp4",
-      "story_key": "सबकोमाफकरदेनामगरइन",
-      "md5_checksum": "e2f8c8fe4762131a2a8d2e42ef357c7b",
-      "youtube_id": "FgMLB-qvJkY",
-      "youtube_url": "https://youtu.be/FgMLB-qvJkY",
-      "slot_key": "2026-12-31_09",
-      "uploaded_at_utc": "2026-12-30T17:24:15Z",
-      "published_at_utc": "2026-12-31T03:30:00Z",
-      "delete_after_utc": "2026-12-31T05:30:00Z",
-      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM"
-    }
-  ],
+  "pending_drive_deletions": [],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -457,7 +443,24 @@
       "status": "BLOCKED_DUPLICATE"
     }
   ],
-  "deleted_history": [],
+  "deleted_history": [
+    {
+      "file_id": "1Enj2Hg-7hV92pZZtv5u78Cj5b7x-ax18",
+      "file_name": "सबको माफ़ कर देना, मगर इन दो लोगों को कभी माफ़ मत करना। एक तो जिसको आपने अपना #youtubeshorts #story.mp4",
+      "story_key": "सबकोमाफकरदेनामगरइन",
+      "md5_checksum": "e2f8c8fe4762131a2a8d2e42ef357c7b",
+      "youtube_id": "FgMLB-qvJkY",
+      "youtube_url": "https://youtu.be/FgMLB-qvJkY",
+      "slot_key": "2026-12-31_09",
+      "uploaded_at_utc": "2026-12-30T17:24:15Z",
+      "published_at_utc": "2026-12-31T03:30:00Z",
+      "delete_after_utc": "2026-12-31T05:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "deleted_from_drive_at_utc": "2026-12-31T06:04:45Z",
+      "deleted_from_drive_at_ist": "2026-12-31 11:34:45 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    }
+  ],
   "history": [
     {
       "uploaded_at_ist": "2026-12-30T22:53:36+05:30",
@@ -472,7 +475,8 @@
       "duration_sec": 29.21,
       "youtube_id": "FgMLB-qvJkY",
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "delete_status": "PENDING_DELETE_2H"
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2026-12-31T06:04:45Z"
     }
   ]
 }
