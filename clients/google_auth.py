@@ -34,9 +34,12 @@ def load_credentials(
 
     if token_json:
         info = json.loads(token_json)
-        creds = Credentials.from_authorized_user_info(info, scopes)
+        eff_scopes = info.get("scopes") or scopes
+        creds = Credentials.from_authorized_user_info(info, eff_scopes)
     elif token_path and token_path.exists():
-        creds = Credentials.from_authorized_user_file(str(token_path), scopes)
+        info = json.loads(token_path.read_text(encoding="utf-8"))
+        eff_scopes = info.get("scopes") or scopes
+        creds = Credentials.from_authorized_user_file(str(token_path), eff_scopes)
 
     if creds and creds.expired and creds.refresh_token:
         creds.refresh(Request())
