@@ -100,6 +100,12 @@ def run_auto(hour_override: int | None, minute_override: int | None) -> Dict[str
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
     parser = argparse.ArgumentParser(description="Zero-cost social media scheduler")
     parser.add_argument(
         "--job",
