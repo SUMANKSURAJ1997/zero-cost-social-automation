@@ -15,22 +15,7 @@
     "e2f8c8fe4762131a2a8d2e42ef357c7b",
     "80a49f4a0835be8210e2f5d54e99e0ee"
   ],
-  "pending_drive_deletions": [
-    {
-      "file_id": "1ZQt6zrV9-TigSNYkYltVw7-IiFMk5YXF",
-      "file_name": "समाज को सिर्फ खबरों से मतलब है किसी के दर्द से कोई मतलब नहीं#ytshorts #motivational.mp4",
-      "story_key": "समाजकोसिर्फखबरोंसे",
-      "md5_checksum": "80a49f4a0835be8210e2f5d54e99e0ee",
-      "youtube_id": "R_fWegFEefQ",
-      "youtube_url": "https://youtu.be/R_fWegFEefQ",
-      "slot_key": "2026-12-31_13",
-      "uploaded_at_utc": "2026-12-31T09:17:00Z",
-      "published_at_utc": "2026-12-31T09:17:00Z",
-      "delete_after_utc": "2026-12-31T11:17:00Z",
-      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "privacy_status": "public"
-    }
-  ],
+  "pending_drive_deletions": [],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -478,6 +463,23 @@
       "deleted_from_drive_at_utc": "2026-12-31T06:04:45Z",
       "deleted_from_drive_at_ist": "2026-12-31 11:34:45 IST",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    },
+    {
+      "file_id": "1ZQt6zrV9-TigSNYkYltVw7-IiFMk5YXF",
+      "file_name": "समाज को सिर्फ खबरों से मतलब है किसी के दर्द से कोई मतलब नहीं#ytshorts #motivational.mp4",
+      "story_key": "समाजकोसिर्फखबरोंसे",
+      "md5_checksum": "80a49f4a0835be8210e2f5d54e99e0ee",
+      "youtube_id": "R_fWegFEefQ",
+      "youtube_url": "https://youtu.be/R_fWegFEefQ",
+      "slot_key": "2026-12-31_13",
+      "uploaded_at_utc": "2026-12-31T09:17:00Z",
+      "published_at_utc": "2026-12-31T09:17:00Z",
+      "delete_after_utc": "2026-12-31T11:17:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public",
+      "deleted_from_drive_at_utc": "2026-12-31T11:22:23Z",
+      "deleted_from_drive_at_ist": "2026-12-31 16:52:23 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
     }
   ],
   "history": [
@@ -510,7 +512,8 @@
       "duration_sec": 43.24,
       "youtube_id": "R_fWegFEefQ",
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "delete_status": "PENDING_DELETE_2H"
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2026-12-31T11:22:23Z"
     }
   ],
   "completed_long_dates": [
