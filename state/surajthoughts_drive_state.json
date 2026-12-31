@@ -19,22 +19,7 @@
     "80a49f4a0835be8210e2f5d54e99e0ee",
     "fadfc8472337e932db18517f32803c67"
   ],
-  "pending_drive_deletions": [
-    {
-      "file_id": "1D8tj0a7l1qW2VeG6h-IV3PaJSgLMfqZh",
-      "file_name": "सब कुछ महंगा हो गया, सुई से लेकर जहाज तक मगर माचिस आज भी एक रुपए पर अटकी है, #youtubeshorts #story.mp4",
-      "story_key": "सबकुछमहंगाहोगयासुई",
-      "md5_checksum": "fadfc8472337e932db18517f32803c67",
-      "youtube_id": "kiEkVww86po",
-      "youtube_url": "https://youtu.be/kiEkVww86po",
-      "slot_key": "2026-12-31_21",
-      "uploaded_at_utc": "2026-12-31T14:58:47Z",
-      "published_at_utc": "2026-12-31T15:30:00Z",
-      "delete_after_utc": "2026-12-31T17:30:00Z",
-      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "privacy_status": "public"
-    }
-  ],
+  "pending_drive_deletions": [],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -521,6 +506,23 @@
       "deleted_from_drive_at_utc": "2026-12-31T11:22:23Z",
       "deleted_from_drive_at_ist": "2026-12-31 16:52:23 IST",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    },
+    {
+      "file_id": "1D8tj0a7l1qW2VeG6h-IV3PaJSgLMfqZh",
+      "file_name": "सब कुछ महंगा हो गया, सुई से लेकर जहाज तक मगर माचिस आज भी एक रुपए पर अटकी है, #youtubeshorts #story.mp4",
+      "story_key": "सबकुछमहंगाहोगयासुई",
+      "md5_checksum": "fadfc8472337e932db18517f32803c67",
+      "youtube_id": "kiEkVww86po",
+      "youtube_url": "https://youtu.be/kiEkVww86po",
+      "slot_key": "2026-12-31_21",
+      "uploaded_at_utc": "2026-12-31T14:58:47Z",
+      "published_at_utc": "2026-12-31T15:30:00Z",
+      "delete_after_utc": "2026-12-31T17:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public",
+      "deleted_from_drive_at_utc": "2026-12-31T18:40:26Z",
+      "deleted_from_drive_at_ist": "2027-01-01 00:10:26 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
     }
   ],
   "history": [
@@ -569,7 +571,8 @@
       "duration_sec": 14.58,
       "youtube_id": "kiEkVww86po",
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "delete_status": "PENDING_DELETE_2H"
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2026-12-31T18:40:26Z"
     }
   ],
   "completed_long_dates": [
