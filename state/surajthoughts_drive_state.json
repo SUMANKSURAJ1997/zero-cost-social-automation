@@ -27,22 +27,7 @@
     "ce1c245758d1f90dc6e82c0bb7a3b55a",
     "29c871e0694971999e99a1d60ae685a4"
   ],
-  "pending_drive_deletions": [
-    {
-      "file_id": "1QkYBG6sAslLnWrYMTyRv78nqRc5sC-xl",
-      "file_name": "सच्चाई ये है कि प्यार ओर इज्ज़त मरने या पत्थर बनने के बाद ना दे जीते जी दे।#ytshortsvideo#moralstory.mp4",
-      "story_key": "सच्चाईयेहैकिप्यारओ",
-      "md5_checksum": "29c871e0694971999e99a1d60ae685a4",
-      "youtube_id": "P14nhjo2rbQ",
-      "youtube_url": "https://youtu.be/P14nhjo2rbQ",
-      "slot_key": "2027-01-01_13",
-      "uploaded_at_utc": "2027-01-01T07:00:12Z",
-      "published_at_utc": "2027-01-01T07:30:00Z",
-      "delete_after_utc": "2027-01-01T09:30:00Z",
-      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "privacy_status": "public"
-    }
-  ],
+  "pending_drive_deletions": [],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -563,6 +548,23 @@
       "deleted_from_drive_at_utc": "2027-01-01T06:58:03Z",
       "deleted_from_drive_at_ist": "2027-01-01 12:28:03 IST",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    },
+    {
+      "file_id": "1QkYBG6sAslLnWrYMTyRv78nqRc5sC-xl",
+      "file_name": "सच्चाई ये है कि प्यार ओर इज्ज़त मरने या पत्थर बनने के बाद ना दे जीते जी दे।#ytshortsvideo#moralstory.mp4",
+      "story_key": "सच्चाईयेहैकिप्यारओ",
+      "md5_checksum": "29c871e0694971999e99a1d60ae685a4",
+      "youtube_id": "P14nhjo2rbQ",
+      "youtube_url": "https://youtu.be/P14nhjo2rbQ",
+      "slot_key": "2027-01-01_13",
+      "uploaded_at_utc": "2027-01-01T07:00:12Z",
+      "published_at_utc": "2027-01-01T07:30:00Z",
+      "delete_after_utc": "2027-01-01T09:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public",
+      "deleted_from_drive_at_utc": "2027-01-01T10:13:23Z",
+      "deleted_from_drive_at_ist": "2027-01-01 15:43:23 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
     }
   ],
   "history": [
@@ -643,7 +645,8 @@
       "duration_sec": 38.31,
       "youtube_id": "P14nhjo2rbQ",
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "delete_status": "PENDING_DELETE_2H"
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2027-01-01T10:13:23Z"
     }
   ],
   "completed_long_dates": [
