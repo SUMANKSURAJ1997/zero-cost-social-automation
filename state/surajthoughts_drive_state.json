@@ -31,22 +31,7 @@
     "29c871e0694971999e99a1d60ae685a4",
     "c027b1a7891fffc7e3fa258e3e56207e"
   ],
-  "pending_drive_deletions": [
-    {
-      "file_id": "1vA6hDEXMfIqs5obvZjQPfD0BmJ3QsocW",
-      "file_name": "हराम की कमाई पर पलने वाले बच्चे अकसर पैरों पर खड़े नहीं हो पाते।#ytshorts # motivational.mp4",
-      "story_key": "हरामकीकमाईपरपलनेवा",
-      "md5_checksum": "c027b1a7891fffc7e3fa258e3e56207e",
-      "youtube_id": "kcCJecpHWGY",
-      "youtube_url": "https://youtu.be/kcCJecpHWGY",
-      "slot_key": "2027-01-01_21",
-      "uploaded_at_utc": "2027-01-01T15:00:24Z",
-      "published_at_utc": "2027-01-01T15:30:00Z",
-      "delete_after_utc": "2027-01-01T17:30:00Z",
-      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "privacy_status": "public"
-    }
-  ],
+  "pending_drive_deletions": [],
   "duplicate_records": [
     {
       "file_id": "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
@@ -584,6 +569,23 @@
       "deleted_from_drive_at_utc": "2027-01-01T10:13:23Z",
       "deleted_from_drive_at_ist": "2027-01-01 15:43:23 IST",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    },
+    {
+      "file_id": "1vA6hDEXMfIqs5obvZjQPfD0BmJ3QsocW",
+      "file_name": "हराम की कमाई पर पलने वाले बच्चे अकसर पैरों पर खड़े नहीं हो पाते।#ytshorts # motivational.mp4",
+      "story_key": "हरामकीकमाईपरपलनेवा",
+      "md5_checksum": "c027b1a7891fffc7e3fa258e3e56207e",
+      "youtube_id": "kcCJecpHWGY",
+      "youtube_url": "https://youtu.be/kcCJecpHWGY",
+      "slot_key": "2027-01-01_21",
+      "uploaded_at_utc": "2027-01-01T15:00:24Z",
+      "published_at_utc": "2027-01-01T15:30:00Z",
+      "delete_after_utc": "2027-01-01T17:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public",
+      "deleted_from_drive_at_utc": "2027-01-01T18:50:05Z",
+      "deleted_from_drive_at_ist": "2027-01-02 00:20:05 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
     }
   ],
   "history": [
@@ -680,7 +682,8 @@
       "duration_sec": 16.11,
       "youtube_id": "kcCJecpHWGY",
       "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
-      "delete_status": "PENDING_DELETE_2H"
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2027-01-01T18:50:05Z"
     }
   ],
   "completed_long_dates": [
