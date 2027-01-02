@@ -12,7 +12,8 @@
     "2027-01-03_13",
     "2027-01-03_21",
     "2027-01-04_13",
-    "2027-01-04_21"
+    "2027-01-04_21",
+    "2027-01-03_09"
   ],
   "uploaded_file_ids": [
     "1Enj2Hg-7hV92pZZtv5u78Cj5b7x-ax18",
@@ -29,7 +30,8 @@
     "1CsJlD4BRxXccryxcZT1T-taDgqoUowCS",
     "1YrKkJKtQqJh2GiwgmD-2pm4-b_wuMdED",
     "1pKvt5rzlHQ65Bk6D6_cKs9bxo2EatAIS",
-    "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg"
+    "1n6Gljl2bxqc6q-khUllBDHXTbhOCSFYg",
+    "1yvJF8HTGRfZO5J_0Q6Bcw0k6-I8MN-zV"
   ],
   "uploaded_story_keys": [
     "सबकोमाफकरदेनामगरइन",
@@ -44,7 +46,8 @@
     "सहीकहतेहैंकुत्तेको",
     "हमारेअंतिमसंस्कारक",
     "शांतरहोतोलोगबोलेंग",
-    "लडकोंकोheartattack"
+    "लडकोंकोheartattack",
+    "अगरकोईमक्खीसब्जीतो"
   ],
   "uploaded_md5s": [
     "e2f8c8fe4762131a2a8d2e42ef357c7b",
@@ -59,23 +62,10 @@
     "839edf81c3d3c6ce2fe7e0834e95f9f7",
     "ae234a810e44a7ac47d64dcd1163d002",
     "1e91dad9267863b9338e6f7bc8a2e7ad",
-    "83e4015fbc0251ccdff9de9db336d89f"
+    "83e4015fbc0251ccdff9de9db336d89f",
+    "1bed470af42830a9b3f7d3e4d85453aa"
   ],
   "pending_drive_deletions": [
-    {
-      "file_id": "1MgPPPNZSvos19B_temkyLHK-q0rrPADT",
-      "file_name": "हर घर में एक ऐसा बेटा जरूर होता जो परिवार के लिए उम्र ओर पैसे खर्च कर देता#ytshorts #motivational.mp4",
-      "story_key": "हरघरमेंएकऐसाबेटाजर",
-      "md5_checksum": "1492d60c76b43b60b3b69ed228857fad",
-      "youtube_id": "prS7g0SuGQI",
-      "youtube_url": "https://youtu.be/prS7g0SuGQI",
-      "slot_key": "2027-01-02_21",
-      "uploaded_at_utc": "2027-01-02T15:30:00Z",
-      "published_at_utc": "2027-01-02T15:30:00Z",
-      "delete_after_utc": "2027-01-02T17:30:00Z",
-      "uploaded_subfolder_id": "",
-      "privacy_status": "public"
-    },
     {
       "file_id": "1bclxdRowJziFaVNtj2PhTSrIrxCS7CHg",
       "file_name": "सही कहते हैं कुत्ते को घी हजम नहीं होता #ytshorts #motivational.mp4",
@@ -131,6 +121,20 @@
       "delete_after_utc": "2027-01-04T17:30:00Z",
       "uploaded_subfolder_id": "",
       "privacy_status": "private"
+    },
+    {
+      "file_id": "1yvJF8HTGRfZO5J_0Q6Bcw0k6-I8MN-zV",
+      "file_name": "अगर कोई मक्खी सब्जी तोलते वक्त तराजू पर बैठ जाए तो कोई ज्यादा फर्क नहीं  #youtubeshorts #story.mp4",
+      "story_key": "अगरकोईमक्खीसब्जीतो",
+      "md5_checksum": "1bed470af42830a9b3f7d3e4d85453aa",
+      "youtube_id": "mfC_nh_Z_jU",
+      "youtube_url": "https://youtu.be/mfC_nh_Z_jU",
+      "slot_key": "2027-01-03_09",
+      "uploaded_at_utc": "2027-01-02T16:41:47Z",
+      "published_at_utc": "2027-01-03T03:30:00Z",
+      "delete_after_utc": "2027-01-03T05:30:00Z",
+      "uploaded_subfolder_id": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "privacy_status": "public"
     }
   ],
   "duplicate_records": [
@@ -161,10 +165,10 @@
       "file_name": "हर घर में एक ऐसा बेटा जरूर होता जो परिवार के लिए उम्र ओर पैसे खर्च कर देता#ytshorts #motivational.mp4",
       "story_key": "हरघरमेंएकऐसाबेटाजर",
       "md5_checksum": "1492d60c76b43b60b3b69ed228857fad",
-      "duplicate_reason": "duplicate_story_key_in_drive_folder",
-      "duplicate_of_ref": "1LQywb1Ma3FblSRWMk81cz6DtLS2DPdxL",
+      "duplicate_reason": "already_uploaded_file_id",
+      "duplicate_of_ref": "1MgPPPNZSvos19B_temkyLHK-q0rrPADT",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -186,7 +190,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1yvJF8HTGRfZO5J_0Q6Bcw0k6-I8MN-zV",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -197,7 +201,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1uLLzmwrGZnzAWn4r70IB7rCgc8bVddyA",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -208,7 +212,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1EBqjn84cLGu1op54P9AZdza754siP4hf",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -219,7 +223,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1TzGEmSkoSLoZGmfs_Kw_Q-OKCBxYzxep",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -230,7 +234,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -241,7 +245,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1NtRXCRdKmOLnQPi1SHgQZ8c08jNg2bLr",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -252,7 +256,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -263,7 +267,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1PR-N7xkmfstEIGq8DfNaZN9shzAV38rw",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -274,7 +278,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UCPAhkUE2Tq4vemzJYtLp79gwx0kbkSx",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -285,7 +289,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UCPAhkUE2Tq4vemzJYtLp79gwx0kbkSx",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -296,7 +300,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1UGPLm_6nDfkV2mDIEGSyw390I1dzmPio",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -307,7 +311,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1f5qt-wdCWNFc420YaKRYOtn3vfCb1ImO",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -318,7 +322,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1shTKR1SSuZ8_-vMupLtUwiyq2Xo9zvur",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -329,7 +333,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1shTKR1SSuZ8_-vMupLtUwiyq2Xo9zvur",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -340,7 +344,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1kURI1dqU2bmKtRtxhiNAjfPSdTrkyiPF",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -351,7 +355,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1Kn8rkAfm9q7oUgN0_7YgbC02SHLqznSa",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -362,7 +366,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1Zz1gpQyVY1rA33p4eH1oXqFAqnVwjHK4",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -373,7 +377,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1dOGVrVkolZ_zbmjdOvisXQjYuwwixbdF",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -384,7 +388,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "19ZeNX3xDhiT91kKT4yQFU4nh9glgPSLJ",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -395,7 +399,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1q39QYH1qV6Bl0wBwHVfQilX0MoIiwVps",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -406,7 +410,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1lVgW1aRvLLGR57Ls5y1ohu2y3bLQyrN5",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -417,7 +421,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1HWXeZBTThyumuT0Pm7_Y3nz0S6IFziiI",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -428,7 +432,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "16YukiWREeusVRAc8dLnhJ0aOk7bUcppN",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -439,7 +443,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "16YukiWREeusVRAc8dLnhJ0aOk7bUcppN",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -450,7 +454,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1HOcUxPE7Hi2x6eC06lmSgeYddduDZeMh",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -461,7 +465,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "13r0_7CGjJWBuL00bbFcHIKv639jUhd2x",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -472,7 +476,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1fGYvkry0XJLua0J-VswT5cTIOvBy3yA7",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -483,7 +487,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1504WOlSckH9tjpNN78kEi6Xypzb9hPFv",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -494,7 +498,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1nbB7REWi4vZXrZt-uIMwjjyf7itMLXj1",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -505,7 +509,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1m9HIgCfoQzvIAXHlloiZs_wfn4vy_QxG",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -516,7 +520,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1wgMrApS8xIqUEV5qnQJwANjmkEGlXPlY",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -527,7 +531,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1mHUfDdq5dsT9eUHe711prLGGcLVhl5_L",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -538,7 +542,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1P9v-JfBgeIdSqtuB9Z_05Ar28h5RQZzd",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -549,7 +553,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "1mgN1URaCw4bm8RTMcxDjLi3txwtvvmMp",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -560,7 +564,7 @@
       "duplicate_reason": "duplicate_story_key_in_drive_folder",
       "duplicate_of_ref": "12ft4epyAQwB9WNbjQfODSf3dbV4Tb2cp",
       "first_detected_ist": "2026-12-30 01:06:00 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -571,7 +575,7 @@
       "duplicate_reason": "duplicate_md5_published",
       "duplicate_of_ref": "e2f8c8fe4762131a2a8d2e42ef357c7b",
       "first_detected_ist": "2026-12-31 20:28:03 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     },
     {
@@ -582,7 +586,62 @@
       "duplicate_reason": "duplicate_md5_published",
       "duplicate_of_ref": "80a49f4a0835be8210e2f5d54e99e0ee",
       "first_detected_ist": "2026-12-31 20:28:03 IST",
-      "last_seen_ist": "2027-01-01 20:28:13 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1LQywb1Ma3FblSRWMk81cz6DtLS2DPdxL",
+      "file_name": "हर घर में एक ऐसा बेटा जरूर होता जो परिवार का भला करते अपनी उम्र ओर कमाई दोनों खर्च कर देता।#ytshorts.mp4",
+      "story_key": "हरघरमेंएकऐसाबेटाजर",
+      "md5_checksum": "3dcfc34d0aedb4a5d208898cb59ea623",
+      "duplicate_reason": "duplicate_story_key_published",
+      "duplicate_of_ref": "हरघरमेंएकऐसाबेटाजर",
+      "first_detected_ist": "2027-01-02 22:08:40 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1bclxdRowJziFaVNtj2PhTSrIrxCS7CHg",
+      "file_name": "सही कहते हैं कुत्ते को घी हजम नहीं होता #ytshorts #motivational.mp4",
+      "story_key": "सहीकहतेहैंकुत्तेको",
+      "md5_checksum": "839edf81c3d3c6ce2fe7e0834e95f9f7",
+      "duplicate_reason": "already_uploaded_file_id",
+      "duplicate_of_ref": "1bclxdRowJziFaVNtj2PhTSrIrxCS7CHg",
+      "first_detected_ist": "2027-01-02 22:08:40 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1krYXezc7iDx4z1j3yNcGSc35B-pemT9f",
+      "file_name": "8 के पहाड़े में इंसान का पूरा जीवन बसा हुआ है 8 में बचपन 16 में जवानी 24 में शादी।#ytshortsvideo.mp4",
+      "story_key": "8केपहाडेमेंइंसानका",
+      "md5_checksum": "9373807753de0e676619373b27e8ceb4",
+      "duplicate_reason": "duplicate_story_key_published",
+      "duplicate_of_ref": "8केपहाडेमेंइंसानका",
+      "first_detected_ist": "2027-01-02 22:08:40 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1YrKkJKtQqJh2GiwgmD-2pm4-b_wuMdED",
+      "file_name": "लड़कों को heart attack इतना ज़्यादा क्यों आता है#ytshorts #moralstory.mp4",
+      "story_key": "लडकोंकोheartattack",
+      "md5_checksum": "83e4015fbc0251ccdff9de9db336d89f",
+      "duplicate_reason": "already_uploaded_file_id",
+      "duplicate_of_ref": "1YrKkJKtQqJh2GiwgmD-2pm4-b_wuMdED",
+      "first_detected_ist": "2027-01-02 22:08:40 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
+      "status": "BLOCKED_DUPLICATE"
+    },
+    {
+      "file_id": "1CsJlD4BRxXccryxcZT1T-taDgqoUowCS",
+      "file_name": "शांत रहो तो लोग बोलेंगे कि attitude दिखा रहा ....#ytshortsvideo# motivational.mp4",
+      "story_key": "शांतरहोतोलोगबोलेंग",
+      "md5_checksum": "1e91dad9267863b9338e6f7bc8a2e7ad",
+      "duplicate_reason": "already_uploaded_file_id",
+      "duplicate_of_ref": "1CsJlD4BRxXccryxcZT1T-taDgqoUowCS",
+      "first_detected_ist": "2027-01-02 22:08:40 IST",
+      "last_seen_ist": "2027-01-02 22:08:40 IST",
       "status": "BLOCKED_DUPLICATE"
     }
   ],
@@ -720,6 +779,23 @@
       "privacy_status": "public",
       "deleted_from_drive_at_utc": "2027-01-02T16:21:00Z",
       "deleted_from_drive_at_ist": "2027-01-02 21:51:00 IST",
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
+    },
+    {
+      "file_id": "1MgPPPNZSvos19B_temkyLHK-q0rrPADT",
+      "file_name": "हर घर में एक ऐसा बेटा जरूर होता जो परिवार के लिए उम्र ओर पैसे खर्च कर देता#ytshorts #motivational.mp4",
+      "story_key": "हरघरमेंएकऐसाबेटाजर",
+      "md5_checksum": "1492d60c76b43b60b3b69ed228857fad",
+      "youtube_id": "prS7g0SuGQI",
+      "youtube_url": "https://youtu.be/prS7g0SuGQI",
+      "slot_key": "2027-01-02_21",
+      "uploaded_at_utc": "2027-01-02T15:30:00Z",
+      "published_at_utc": "2027-01-02T15:30:00Z",
+      "delete_after_utc": "2027-01-02T17:30:00Z",
+      "uploaded_subfolder_id": "",
+      "privacy_status": "public",
+      "deleted_from_drive_at_utc": "2027-01-02T17:43:07Z",
+      "deleted_from_drive_at_ist": "2027-01-02 23:13:07 IST",
       "delete_status": "DELETED_FROM_DRIVE_AFTER_2H"
     }
   ],
@@ -865,8 +941,8 @@
       "duration_sec": 0.0,
       "youtube_id": "prS7g0SuGQI",
       "moved_to_uploaded_folder": false,
-      "delete_status": "PENDING_DELETE_AFTER_2H",
-      "deleted_from_drive_at_utc": ""
+      "delete_status": "DELETED_FROM_DRIVE_AFTER_2H",
+      "deleted_from_drive_at_utc": "2027-01-02T17:43:07Z"
     },
     {
       "uploaded_at_ist": "2027-01-02 02:49:37 IST",
@@ -931,13 +1007,30 @@
       "moved_to_uploaded_folder": false,
       "delete_status": "PENDING_DELETE_AFTER_2H",
       "deleted_from_drive_at_utc": ""
+    },
+    {
+      "uploaded_at_ist": "2027-01-02T22:08:40+05:30",
+      "slot_key": "2027-01-03_09",
+      "publish_at_utc": "2027-01-03T03:30:00Z",
+      "published_at_utc": "2027-01-03T03:30:00Z",
+      "delete_after_utc": "2027-01-03T05:30:00Z",
+      "file_id": "1yvJF8HTGRfZO5J_0Q6Bcw0k6-I8MN-zV",
+      "file_name": "अगर कोई मक्खी सब्जी तोलते वक्त तराजू पर बैठ जाए तो कोई ज्यादा फर्क नहीं  #youtubeshorts #story.mp4",
+      "story_key": "अगरकोईमक्खीसब्जीतो",
+      "md5_checksum": "1bed470af42830a9b3f7d3e4d85453aa",
+      "duration_sec": 42.82,
+      "youtube_id": "mfC_nh_Z_jU",
+      "moved_to_uploaded_folder": "1ykaNiFAsxT7ZcGARWrHTkbCDGq3DxpCM",
+      "delete_status": "PENDING_DELETE_2H"
     }
   ],
   "completed_long_dates": [
-    "2026-12-31"
+    "2026-12-31",
+    "2027-01-02"
   ],
   "long_completed_titles": [
-    "ओवरथिंकिंग शांत करने के 5 गहरे नियम — मन को साफ कैसे रखें"
+    "ओवरथिंकिंग शांत करने के 5 गहरे नियम — मन को साफ कैसे रखें",
+    "भीतर का शोर थामने की कला: शांत मन और स्पष्ट विचार"
   ],
   "long_history": [
     {
@@ -950,6 +1043,17 @@
       "youtube_id": "Kj_wrbucKv8",
       "youtube_url": "https://youtu.be/Kj_wrbucKv8",
       "privacy_status": "scheduled"
+    },
+    {
+      "uploaded_at_ist": "2027-01-02T23:13:10+05:30",
+      "slot_date": "2027-01-02",
+      "publish_at_utc": "immediate_public",
+      "title": "भीतर का शोर थामने की कला: शांत मन और स्पष्ट विचार",
+      "duration_sec": 187.43,
+      "source": "gemini_original_hindi",
+      "youtube_id": "PReZf9Z3jjA",
+      "youtube_url": "https://youtu.be/PReZf9Z3jjA",
+      "privacy_status": "public"
     }
   ]
 }
